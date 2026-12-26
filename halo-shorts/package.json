@@ -1,0 +1,1 @@
+{ "name": "halo-shorts", "private": true, "version": "1.0.0", "description": "Five code-animated F1 halo shorts", "dependencies": { "three": "0.170.0" } }

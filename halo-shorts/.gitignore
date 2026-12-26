@@ -1,0 +1,10 @@
+node_modules/
+previews/
+out/
+__pycache__/
+*.pyc
+*.next.*
+src/films/_*.js
+# rebuilt from audio/raw by src/voice.py, src/sfx.py and src/mix.py
+audio/*.wav
+audio/sfx/
