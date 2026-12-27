@@ -27,7 +27,9 @@ gap = {'t1': 1.62, 't2': 1.62, 't3': .86}[vid]; lanes = chart['lanes']; p = math
 def px(x, y, z): dy, dz = y - 3.42, 6.15 - z; d = dz * math.cos(p) - dy * math.sin(p); u = dy * math.cos(p) + dz * math.sin(p); return w / 2 + f * x / d, h / 2 - f * u / d
 errs = []; miss = []
 for i, l in enumerate(lanes):
-    x, y = px((i - (len(lanes) - 1) / 2) * gap, .11, -.50); r = 9; y, x = int(y), int(x); q = V[:, y - 4:y + 5, x - r:x + r + 1].mean((1, 2)); d = np.diff(np.r_[q[-1], q])
+    X = (i - (len(lanes) - 1) / 2) * gap; x, y = px(X, .11, -.50); r = 9
+    if len(lanes) > 2 and i in (0, len(lanes) - 1): x, y = px(X + math.copysign(.545, X), .02, -.1); r = 3; x = min(w - 5, max(4, x))     # yellow notes are as bright as their pad, so read the floor beside it
+    y, x = int(y), int(x); q = V[:, y - 4:y + 5, x - r:x + r + 1].mean((1, 2)); d = np.diff(np.r_[q[-1], q])
     for n in [n for n in chart['notes'] if n['lane'] == l]: k = round(n['beat'] * spb * 60); j = [(k + a) % F for a in range(-4, 6)]; b = int(np.argmax(d[j])) - 4; errs.append(b); (miss.append((l, n['beat'], b, round(d[j].max(), 1))) if abs(b) > 1 or d[j].max() < 6 else None)
 say(len(miss) <= .1 * len(errs), 'pads on the beat', f'{sum(abs(b) <= 1 for b in errs)} of {len(errs)} light up within 1 frame (17 ms); others: {miss[:6]}')
 a = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', dst, '-ac', '1', '-ar', '44100', '-f', 'f32le', '-'], capture_output=True).stdout, np.float32).astype(float); N, H = 512, 128; X = np.abs(np.fft.rfft(np.lib.stride_tricks.sliding_window_view(np.r_[np.zeros(N), a], N)[::H] * np.hanning(N), axis=1)); fl = np.maximum(0, np.diff(np.log1p(30 * X), axis=0)).sum(1); tt = (np.arange(len(fl)) * H - N / 2 + H) / 44100; o = []
