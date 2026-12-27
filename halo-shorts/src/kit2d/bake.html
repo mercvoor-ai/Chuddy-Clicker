@@ -9,7 +9,7 @@ import { rng } from '/src/kit/ui.js';
 Math.random = rng(77);
 const { makeCar, makeWheel, makeDriver, makeHalo, wing, loft, MAT, DIM } = CAR, V3 = T.Vector3, X = '#000000';
 const none = () => ({ base: X, accent: X, line: X, tyre: X, helmet: { base: X, stripe: X, visor: X }, haloColor: X });
-const VAR = { K: none(), P1: { ...none(), line: '#ff0000', base: '#00ff00', accent: '#0000ff' }, P2: { ...none(), helmet: { base: '#ff0000', stripe: '#00ff00', visor: X }, tyre: '#0000ff' }, P3: { ...none(), haloColor: '#ff0000', helmet: { base: X, stripe: X, visor: '#00ff00' } } };
+const FIX = { haloColor: '#2a2d34' }, V0 = '#11151f'; const VAR = { K: none(), P1: { ...none(), line: '#ff0000', base: '#00ff00', accent: '#0000ff' }, P2: { ...none(), helmet: { base: '#ff0000', stripe: '#00ff00', visor: X }, tyre: '#0000ff' }, P3: { ...none(), haloColor: '#ff0000', helmet: { base: X, stripe: X, visor: '#00ff00' } } };
 const TILE = { P1: ['line', 'base', 'accent'], P2: ['helmet', 'stripe', 'tyre'], P3: ['halo', 'visor', null] };
 const R = new T.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: false }); R.setPixelRatio(1); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
 const HALF = new Float32Array(65536); for (let i = 0; i < 65536; i++) HALF[i] = T.DataUtils.fromHalfFloat(i);
@@ -24,7 +24,7 @@ const LIGHTS = (() => { const r = rng(4), L = []; for (let i = 0; i < 5; i++) L.
   for (let i = 0; i < 10; i++) { const a = i * 2.39996, y = .30 + .68 * (i + .5) / 10, q = Math.sqrt(1 - y * y); L.push([Math.cos(a) * q, y, Math.sin(a) * q, 1.7 / 10]); }
   L.push([.75, .62, -.95, .85], [-.7, .55, -1.0, .7], [.9, .45, .35, .5]); return L; })();
 
-function lightRig(scene, n, size) { const G = []; for (let i = 0; i < n; i++) { const d = new T.DirectionalLight('#ffffff', 1); d.castShadow = true; d.shadow.mapSize.set(1536, 1536); Object.assign(d.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: .1, far: 30 }); d.shadow.bias = -.0005; d.shadow.normalBias = .018; d.shadow.radius = 3; scene.add(d, d.target); G.push(d); } return G; }
+function lightRig(scene, n, size) { const G = []; for (let i = 0; i < n; i++) { const d = new T.DirectionalLight('#ffffff', 1); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -size, right: size, top: size, bottom: -size, near: .1, far: 30 }); d.shadow.bias = -.0005; d.shadow.normalBias = .018; d.shadow.radius = 3; scene.add(d, d.target); G.push(d); } return G; }
 
 async function shoot(job) {
   const names = job.layers || ['K', 'P1', 'P2', 'P3'], objs = {}, scene = new T.Scene(); scene.environment = env; const spin = !!job.spin, B = spin ? 9 : 3, per = LIGHTS.length / B;
@@ -84,13 +84,14 @@ const partMat = id => new T.ShaderMaterial({ side: T.DoubleSide, uniforms: { id:
     else if (x > .3 && x < .62 && p.y > .645 && p.z > .35 && p.z < .8) k = 11.; else if (x > .33 && p.z > -1.75 && p.z < .62 && p.y < .68) k = 7.; else if (x > .22 && abs(p.z) > 1.15) k = 10.; else if (p.z < -.2) k = 9.; else if (p.z > .42) k = 8.; }
     gl_FragColor = vec4(k / 16., 0., 0., 1.); }` });
 const partMap = (car, set) => { const U = car.userData, inside = (o, g) => { for (let p = o; p; p = p.parent) if (p === g) return true; return false; }; car.traverse(o => { if (!o.isMesh || !o.visible) return; set(o, partMat(Object.values(U.pivots).some(w => inside(o, w)) ? PART.wheels : inside(o, U.guards.halo) ? PART.halo : inside(o, U.driver) ? PART.driver : 0)); }); };
-const car = v => { const c = makeCar(v); c.userData.setGuard('halo'); return c; }, spinAll = (c, a) => { for (const w of Object.values(c.userData.wheels)) w.rotation.x = a + .3; };
+const car = v => { const c = makeCar({ ...v, number: '', haloColor: '#2a2d34', helmet: { ...v.helmet, visor: V0 } }); c.userData.setGuard('halo'); return c; }, indy = v => { const c = car(v); c.userData.setGuard('aeroscreen'); return c; }, spinAll = (c, a) => { for (const w of Object.values(c.userData.wheels)) w.rotation.x = a + .3; };
 const W = DIM.wheels, anch = { fl: W.fl, fr: W.fr, rl: W.rl, rr: W.rr, helmet: DIM.helmet.toArray(), halo: DIM.haloFront.toArray(), pillar: DIM.pillarBase.toArray(), nose: [0, .22, 2.66], tail: [0, .4, -2.4], frontwing: [0, .12, 2.55], rearwing: [0, .92, -2.2], ground: [0, 0, 0], groundF: [0, 0, 1.7], groundR: [0, 0, -1.7], floor: [.74, .1, 0], sidepod: [.6, .45, -.1], engine: [0, .7, -1], tcam: DIM.tcam.toArray(), exhaust: [0, .5, -2.1], flc: [W.fl[0], 0, W.fl[2]], frc: [W.fr[0], 0, W.fr[2]], rlc: [W.rl[0], 0, W.rl[2]], rrc: [W.rr[0], 0, W.rr[2]] };
 const polar = (az, el, d, t = [0, .42, 0]) => [t[0] + Math.sin(az) * Math.cos(el) * d, t[1] + Math.sin(el) * d, t[2] + Math.cos(az) * Math.cos(el) * d], rad = Math.PI / 180;
-const C = o => ({ build: car, ground: true, anchors: anch, parts: partMap, pose: spinAll, ...o }), J = [];
+const C = o => ({ build: car, layers: ['K', 'P1', 'P2'], ground: true, anchors: anch, parts: partMap, pose: spinAll, ...o }), J = [];
 // side view: nose to the RIGHT of the picture, so we look from the driver's right (-x)
 const nearWheels = c => [c.userData.pivots.fr, c.userData.pivots.rr];
 J.push(C({ name: 'side', w: 1700, pos: polar(-90 * rad, 2.2 * rad, 30, [0, .5, .13]), target: [0, .5, .13], fov: 14, after: c => nearWheels(c).forEach(o => o.visible = false), restore: c => nearWheels(c).forEach(o => o.visible = true), gm: .95, ey: .05, sby: .25 }));
+J.push(C({ name: 'side_screen', build: indy, w: 1300, pos: polar(-90 * rad, 2.2 * rad, 30, [0, .5, .13]), target: [0, .5, .13], fov: 14, after: c => nearWheels(c).forEach(o => o.visible = false), restore: c => nearWheels(c).forEach(o => o.visible = true), gm: .95, ey: .05, sby: .25, parts: null }));
 J.push(C({ name: 'front34', w: 1500, pos: polar(-38 * rad, 13 * rad, 8.6), fov: 34 }), C({ name: 'front34_spin', w: 1500, pos: polar(-38 * rad, 13 * rad, 8.6), fov: 34, spin: 1 }));
 for (const sp of [0, 1]) J.push(C({ name: 'hero' + (sp ? '_spin' : ''), w: 1600, pos: polar(-30 * rad, 5 * rad, 6.2, [0, .45, .5]), target: [0, .45, .5], fov: 46, spin: sp }));
 for (const sp of [0, 1]) J.push(C({ name: 'front34L' + (sp ? '_spin' : ''), w: 1400, pos: polar(42 * rad, 21 * rad, 9), fov: 32, spin: sp }));
