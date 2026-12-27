@@ -39,7 +39,7 @@ def sound(vid, plain):
 
 def encode(src, wav, dst, frames, vf=None, copy=False, crf=18, small=False):
     """Picture + sound, exactly `frames` long. Falls back to a fixed bit rate when the file would be too big."""
-    dur = frames / 30; a = ['-map', '0:v:0', '-map', '1:a:0', '-af', f'aresample=44100,apad,atrim=0:{dur:.6f}', '-c:a', 'aac', '-b:a', '192k', '-ar', 44100, '-ac', 2]
+    dur = frames / 30; a = ['-map', '0:v:0', '-map', '1:a:0', '-af', f'volume=-0.4dB,aresample=44100,apad,atrim=0:{dur:.6f}', '-c:a', 'aac', '-b:a', '192k', '-ar', 44100, '-ac', 2]
     tail = ['-frames:v', frames, '-t', f'{dur:.6f}', '-movflags', '+faststart', '-map_metadata', -1]; base = ['ffmpeg', '-y', '-v', 'error', '-i', src, '-i', wav]; tmp = dst + '.tmp.mp4'
     x264 = ['-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-preset', 'veryfast' if small else 'medium', '-r', 30, '-g', 60, *TAGS]; f = ['-vf', vf] if vf else []
     if copy: run([*base, *a, '-c:v', 'copy', *tail, tmp]); how = 'picture copied'

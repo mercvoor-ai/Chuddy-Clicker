@@ -1,0 +1,19 @@
+TITLE: How Heavy Is an F1 Driver's Head in a Corner?
+BACKUP TITLE 1: Why F1 Drivers Need Such Strong Necks
+BACKUP TITLE 2: An F1 Corner Makes Your Head Weigh 35 Kilos
+
+DESCRIPTION:
+A driver's head and helmet weigh about 7 kilos when the car is parked. In a 5 G corner they pull sideways with about 35 kilos, roughly the weight of a ten-year-old. The neck has to hold all of it, then the next corner pulls the other way.
+
+Sources:
+https://rtrsports.com/en/blog/why-the-pilots-of-formula-1-have-the-neck-so-gross/
+https://stg-blogs.bmj.com/bjsm/wp-json/wp/v2/posts/4686
+https://biologyinsights.com/how-much-does-the-average-10-year-old-weigh/
+https://m.sportskeeda.com/f1/news-watch-mercedes-george-russell-hangs-30-kg-head-part-training-2022-f1-season
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #Formula1 #F1Explained
+
+PINNED COMMENT: Seven kilos parked, thirty-five in the corner. Which track would hurt your neck the most?
