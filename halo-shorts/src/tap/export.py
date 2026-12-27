@@ -22,7 +22,7 @@ v = json.loads(sh('ffprobe', '-v', 'error', '-count_packets', '-show_streams', '
 say(s['width'] == 1080 and s['height'] == 1920 and s['r_frame_rate'] == '60/1' and int(s['nb_read_packets']) == F, 'picture', f"{s['width']}x{s['height']} {s['r_frame_rate']} {s['nb_read_packets']} frames, want {F}"); say(os.path.getsize(dst) < 28e6, 'file', f'{os.path.getsize(dst) / 1e6:.1f} MB')
 e = sh('ffmpeg', '-hide_banner', '-i', dst, '-vn', '-af', 'ebur128=peak=true', '-f', 'null', '-').stderr; e = e[e.rfind('Summary'):]; I, pk = (float(e.split(k)[1].split()[0]) for k in ('I:', 'Peak:')); say(-15 < I < -12, 'loudness', f'{I} LUFS'); say(pk < -1, 'true peak', f'{pk} dBTP')
 w, h = 270, 480; raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', dst, '-vf', f'scale={w}:{h}:flags=area,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout; V = np.frombuffer(raw, np.uint8).reshape(-1, h, w).astype(float); m = V.mean((1, 2)); say((m < 6).sum() == 0, 'black frames', f'{(m < 6).sum()}, darkest frame {m.min():.1f} of 255 at {m.argmin() / 60:.2f} s')
-gap = {'t1': 1.62, 't2': 1.62, 't3': 1.0}[vid]; lanes = chart['lanes']; p = math.atan2(3.42, 10.3); f = h / 2 / math.tan(math.radians(26))
+gap = {'t1': 1.62, 't2': 1.62, 't3': .86}[vid]; lanes = chart['lanes']; p = math.atan2(3.42, 10.3); f = h / 2 / math.tan(math.radians(26))
 def px(x, y, z): dy, dz = y - 3.42, 6.15 - z; d = dz * math.cos(p) - dy * math.sin(p); u = dy * math.cos(p) + dz * math.sin(p); return w / 2 + f * x / d, h / 2 - f * u / d
 errs = []; miss = []
 for i, l in enumerate(lanes):
