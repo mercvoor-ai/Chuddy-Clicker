@@ -1,0 +1,183 @@
+{
+  "id": "x14",
+  "title": "What F1 Sparks Are Really Made Of",
+  "format": "seen from below through a glass road, full speed first, then very slow",
+  "template": "A, live first, then slow. The sparks fly at full speed, slow motion shows where they come from, one tiny measurement costs a result, full speed again.",
+  "voice": "These sparks are tiny pieces of the car. Metal blocks under the floor scrape the road and wear off. They guard a plank ten millimetres thick that can lose just one. In Las Vegas in twenty twenty-five, Lando Norris finished second. His plank was too thin by about a sheet of paper. He lost second place. Worth the sparks?",
+  "facts": [
+    {
+      "claim": "Sparks come from metal skid blocks set in the plank under the car. They stick out about 3 mm, touch the track first, and the rubbing throws off glowing bits",
+      "url": "https://www.autosport.com/f1/news/why-do-formula-1-cars-spark/6839483/",
+      "also": [
+        "https://www.motorsportmagazine.com/articles/single-seaters/f1/why-do-f1-cars-spark-on-track",
+        "https://racingnews365.com/why-do-f1-cars-spark"
+      ]
+    },
+    {
+      "claim": "The voice says 'metal' because titanium was confirmed for 2025 only. No 2026 rule was found, so do not put TITANIUM on screen",
+      "url": "https://www.thestar.com.my/sport/motorsport/2025/06/04/motor-racing-f1-to-continue-with-titanium-skid-blocks-after-grass-fires",
+      "also": [
+        "https://www.pitpass.com/80361/Alternative-skid-plate-material-will-not-be-mandatory"
+      ]
+    },
+    {
+      "claim": "The plank is 10 mm thick and 1 mm of wear is allowed, so the limit is 9 mm",
+      "url": "https://www.skysports.com/share/13474307",
+      "also": [
+        "https://gpfans.com/en/f1-news/1006401/f1-skid-blocks"
+      ]
+    },
+    {
+      "claim": "Las Vegas 2025: Lando Norris finished second, then was disqualified. His plank was 0.12 mm past the limit",
+      "url": "https://www.motorsportmagazine.com/articles/single-seaters/f1/norris-piastri-disqualified-from-las-vegas-gp-over-0-1mm-of-plank-wear-verstappen-back-in-f1-title-hunt/",
+      "also": [
+        "https://www.formula1.com/en/latest/article/norris-and-piastri-disqualified-from-las-vegas-gp-as-mclaren-fail-post-race.10uHwsN6mLfCNoZ6nKQvPy",
+        "https://www.nbcnews.com/sports/formula-1/max-verstappen-wins-formula-1-las-vegas-runner-up-lando-norris-rcna245087"
+      ]
+    },
+    {
+      "claim": "A sheet of ordinary 80 gsm paper is about 0.106 mm thick, so 0.12 mm is about one sheet",
+      "url": "https://ij.manual.canon/ij/webmanual/Manual/All/TM-355/EN/PIF/pif_4013_3rc.html",
+      "also": [
+        "https://stationery.lazada.sg/what-80gsm-means-for-copier-paper-and-when-to-use-it-sg/"
+      ]
+    }
+  ],
+  "look": {
+    "place": "a city street at night with a glass road; we are underneath looking up",
+    "palette": "deep cobalt and black, orange sparks, thin magenta and cyan neon seen through the glass",
+    "camera": "lying under the road looking straight up; the car passes over us, then a slow slide along its belly",
+    "draw": "car floor from the kit seen from below, plank as one long pale strip, blocks as small bright plates, sparks as real particles that bounce on the glass"
+  },
+  "storyboard": [
+    {
+      "word": "These",
+      "nth": 1,
+      "see": "Looking up through the glass road. An F1 car tears over us at full speed and a sheet of orange sparks covers the whole frame.",
+      "labels": [
+        "PIECES OF THE CAR"
+      ],
+      "motion": "car crosses in under a second, sparks bounce on the glass",
+      "transition": "time almost stops with sparks hanging in the air"
+    },
+    {
+      "word": "Metal",
+      "nth": 1,
+      "see": "Slow motion, belly of the car filling the frame. Small metal plates touch the glass and glow at the edge.",
+      "labels": [
+        "SKID BLOCKS"
+      ],
+      "motion": "slow slide from nose to tail, arrow lands on one plate",
+      "transition": "push in to the strip between the plates"
+    },
+    {
+      "word": "plank",
+      "nth": 1,
+      "see": "The plank seen from the side with a ruler next to it. A thin slice lights up and drops away.",
+      "labels": [
+        "10 MM",
+        "ONLY 1 MM TO LOSE"
+      ],
+      "motion": "ruler snaps in, slice falls off",
+      "transition": "neon signs sweep across the glass"
+    },
+    {
+      "word": "Las",
+      "nth": 1,
+      "see": "Normal speed for one beat: the car crosses a finish line painted on the glass, second light on a tower lights up.",
+      "labels": [
+        "LAS VEGAS 2025",
+        "P2"
+      ],
+      "motion": "flash of light, sparks trail out",
+      "transition": "car stops above us"
+    },
+    {
+      "word": "thin",
+      "nth": 1,
+      "see": "Extreme close-up: gauge against the plank, a tiny gap of light. One white sheet of paper slides in and fits.",
+      "labels": [
+        "0.12 MM",
+        "1 SHEET OF PAPER"
+      ],
+      "motion": "paper slides in slowly, gauge clicks",
+      "transition": "paper turns red"
+    },
+    {
+      "word": "lost",
+      "nth": 1,
+      "see": "The P2 light on the tower goes out.",
+      "labels": [
+        "DISQUALIFIED"
+      ],
+      "motion": "light pops off, reflection goes dark",
+      "transition": "last glowing spark falls onto the lens"
+    },
+    {
+      "word": "worth",
+      "nth": 1,
+      "see": "The single spark lands on the glass and the car comes back over at full speed.",
+      "labels": [
+        "WORTH IT?"
+      ],
+      "motion": "spark lands, engine rises, sheet of sparks begins",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "flyby",
+      "word": "These",
+      "nth": 1
+    },
+    {
+      "n": "spark",
+      "word": "sparks",
+      "nth": 1
+    },
+    {
+      "n": "shimmer",
+      "word": "blocks",
+      "nth": 1
+    },
+    {
+      "n": "tick",
+      "word": "ten",
+      "nth": 1
+    },
+    {
+      "n": "pop",
+      "word": "one",
+      "nth": 1
+    },
+    {
+      "n": "whoosh_long",
+      "word": "Las",
+      "nth": 1
+    },
+    {
+      "n": "ding",
+      "word": "second",
+      "nth": 1
+    },
+    {
+      "n": "swish",
+      "word": "paper",
+      "nth": 1
+    },
+    {
+      "n": "buzz",
+      "word": "lost",
+      "nth": 1
+    },
+    {
+      "n": "spark",
+      "word": "sparks",
+      "nth": 2
+    }
+  ],
+  "bed": "dark electronic pulse, drops to almost nothing in slow motion",
+  "loop": "The last spark lands and the car roars over again; the last word is 'sparks' and the first line starts 'These sparks'.",
+  "comment": "One sheet of paper too thin and second place was gone. Fair rule or too strict?",
+  "words": 59
+}

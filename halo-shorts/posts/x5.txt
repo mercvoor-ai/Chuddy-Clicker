@@ -1,0 +1,21 @@
+TITLE: F1 Car vs Superbike vs Fighter Jet: Who Wins?
+BACKUP TITLE 1: An F1 Car Raced a Fighter Jet Over 400 Metres
+BACKUP TITLE 2: A Superbike, an F1 Car and a Jet Lined Up in Istanbul
+
+DESCRIPTION:
+In September 2018 a superbike, an F1 car and a fighter jet lined up on a runway at the new Istanbul airport and raced over 400 metres. The bike won in 9.43 seconds, the F1 car was 0.04 seconds behind, and the jet came third and then took off. The clock in the race runs in real time.
+
+Sources:
+https://www.dailysabah.com/technology/2018/09/20/motorcyclist-kenan-sofuoglu-beats-solo-turk-jet-in-teknofest-race
+https://www.euronews.com/2018/09/21/guess-who-won-a-400m-race-between-a-superbike-an-f1-car-and-an-f16-jet
+https://reuters.screenocean.com/record/1357122/media_id/1143326
+https://www.rideapart.com/news/267069/drag-race-supercars-plane-motorcycle/
+https://www.autoevolution.com/news/kawasaki-ninja-h2rbeats-f-16-fighter-jet-and-tesla-model-s-in-airport-drag-race-128780.html
+https://www.ladbible.com/news/sport-super-car-super-bike-f1-car-and-private-jet-go-head-to-head-20180921
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #Superbike #FighterJet
+
+PINNED COMMENT: Superbike, F1 car or fighter jet: who did you have winning before the line?

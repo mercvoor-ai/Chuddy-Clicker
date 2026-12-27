@@ -1,0 +1,159 @@
+{
+  "id": "x13",
+  "title": "How Heavy Is an F1 Driver's Head in a Corner?",
+  "format": "one helmet, and the whole room tips over so sideways becomes down",
+  "template": "F, small thing, big number. The weight is shown first, then explained, then a training trick, then the pull flips sides and loops.",
+  "voice": "In a fast corner, an F1 driver's head feels as heavy as a ten-year-old. Parked, head and helmet are about seven kilos. At five G that's thirty-five, pulling sideways. The neck has to hold it. George Russell trained with thirty kilos hanging off his head. Then the next corner pulls the other way. Could yours take a lap?",
+  "facts": [
+    {
+      "claim": "Head and helmet together are about 7 kg, and at 5 G the neck holds up to about 35 kg",
+      "url": "https://rtrsports.com/en/blog/why-the-pilots-of-formula-1-have-the-neck-so-gross/",
+      "also": [
+        "https://stg-blogs.bmj.com/bjsm/wp-json/wp/v2/posts/4686"
+      ]
+    },
+    {
+      "claim": "Check on the maths: 7 kg x 5 = 35 kg. The BMJ sports medicine blog gets 230 N (about 23 kg) at 4 G, which is about 29 kg at 5 G, so published figures run from 29 to 37 kg. Say 'about' on screen",
+      "url": "https://stg-blogs.bmj.com/bjsm/wp-json/wp/v2/posts/4686"
+    },
+    {
+      "claim": "ONE SOURCE: an average ten-year-old is about 32 kg (it cites CDC data). A second search result gave 32 kg for girls and 33 kg for boys, but did not name its page",
+      "url": "https://biologyinsights.com/how-much-does-the-average-10-year-old-weigh/"
+    },
+    {
+      "claim": "ONE SOURCE, seen as a headline only: George Russell hung 30 kg from his head in training for 2022. Open the page before recording",
+      "url": "https://m.sportskeeda.com/f1/news-watch-mercedes-george-russell-hangs-30-kg-head-part-training-2022-f1-season"
+    }
+  ],
+  "look": {
+    "place": "a warm coral studio with a mirror floor, cockpit and helmet in the middle, nothing else",
+    "palette": "coral walls, cream helmet, navy car, one lemon yellow accent for numbers",
+    "camera": "locked square on to the helmet; the whole room rolls 90 degrees around it",
+    "draw": "helmet and cockpit from the car kit; the child is a simple smooth toy figure with a school bag, no face detail; the scale is a round dial"
+  },
+  "storyboard": [
+    {
+      "word": "In",
+      "nth": 1,
+      "see": "Helmet fills the middle of the frame, already tipped to one side. A toy ten-year-old sits on a swing tied to it and pulls it over.",
+      "labels": [
+        "HEAD",
+        "AGE 10"
+      ],
+      "motion": "swing drops and the helmet jerks over on the first word",
+      "transition": "the child swings out of frame"
+    },
+    {
+      "word": "Parked",
+      "nth": 1,
+      "see": "Room level again, car still. Helmet settles on a round dial and the needle stops at 7.",
+      "labels": [
+        "7 KG"
+      ],
+      "motion": "soft landing, needle wobbles",
+      "transition": "car lights come on"
+    },
+    {
+      "word": "five",
+      "nth": 1,
+      "see": "The whole room rolls 90 degrees with the car, so sideways is now down. Helmet hangs over the dial and the needle runs to 35.",
+      "labels": [
+        "5 G",
+        "35 KG"
+      ],
+      "motion": "smooth roll, reflections slide across the mirror floor",
+      "transition": "needle hits the stop"
+    },
+    {
+      "word": "neck",
+      "nth": 1,
+      "see": "Neck shown as one thick glowing cable between shoulders and helmet, pulled tight.",
+      "labels": [
+        "ALL ON THE NECK"
+      ],
+      "motion": "cable hums and thins a little",
+      "transition": "cable becomes a training strap"
+    },
+    {
+      "word": "Russell",
+      "nth": 1,
+      "see": "Side view: helmet with a strap, 10 kg plates drop on one by one, three in all.",
+      "labels": [
+        "30 KG"
+      ],
+      "motion": "three hits, each lowers the helmet a bit",
+      "transition": "plates slide off"
+    },
+    {
+      "word": "next",
+      "nth": 1,
+      "see": "Room snaps back past level and rolls the other way. Everything hangs to the opposite side.",
+      "labels": [
+        "NOW THE OTHER SIDE"
+      ],
+      "motion": "fast 180 degree roll",
+      "transition": "child swings back in from the far side"
+    },
+    {
+      "word": "Could",
+      "nth": 1,
+      "see": "Helmet upright for a beat, facing the viewer, then the swing drops again.",
+      "labels": [
+        "COULD YOURS?"
+      ],
+      "motion": "tiny nod, then the pull starts",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "creak",
+      "word": "fast",
+      "nth": 1
+    },
+    {
+      "n": "boing",
+      "word": "heavy",
+      "nth": 1
+    },
+    {
+      "n": "tick",
+      "word": "seven",
+      "nth": 1
+    },
+    {
+      "n": "riser",
+      "word": "five",
+      "nth": 1
+    },
+    {
+      "n": "thud",
+      "word": "thirty-five",
+      "nth": 1
+    },
+    {
+      "n": "creak",
+      "word": "neck",
+      "nth": 1
+    },
+    {
+      "n": "clang",
+      "word": "thirty",
+      "nth": 1
+    },
+    {
+      "n": "whoosh",
+      "word": "next",
+      "nth": 1
+    },
+    {
+      "n": "rewind",
+      "word": "Could",
+      "nth": 1
+    }
+  ],
+  "bed": "slow bouncy bass with finger clicks, a bit cheeky",
+  "loop": "The swing drops back onto the helmet as the question ends, which is the first frame.",
+  "comment": "Seven kilos parked, thirty-five in the corner. Which track would hurt your neck the most?",
+  "words": 58
+}

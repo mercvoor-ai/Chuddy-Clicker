@@ -1,0 +1,19 @@
+TITLE: F1 Car vs Family Car vs Wedding Cake
+BACKUP TITLE 1: Can a Family Car Stop Before the Wedding Cake?
+BACKUP TITLE 2: An F1 Car Needs 55 Metres. Your Car Needs 147.
+
+DESCRIPTION:
+Two cars brake from 200 km/h with a wedding cake 60 metres ahead. BMW's 2006 F1 car stopped from that speed in 55 metres, and a VW Golf needed 146.5 metres in a magazine test. An F1 driver feels around 5 G under braking, while a hard stop in a road car is about 1 G.
+
+Sources:
+https://www.press.bmwgroup.com/usa/article/attachment/T0021395EN_US/40679
+https://www.press.bmwgroup.com/canada/article/attachment/T0028837EN/49198
+https://www.auto-swiat.pl/testy/jak-zachowuje-sie-samochod-przy-200-kmh/nwvnny5
+https://www.mercedesamgf1.com/news/formula-one-brake-systems-explained
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #F1Explained #Brakes
+
+PINNED COMMENT: F1 car or family car: which one do you trust near the cake?

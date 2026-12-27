@@ -1,0 +1,173 @@
+{
+  "id": "x15",
+  "title": "Why F1 Drivers Collect Scrap Rubber After the Race",
+  "format": "one wheel that keeps changing, no cuts, never leaves the frame",
+  "template": "E, one object, many states. The same tyre goes from smooth to shaggy to thin to clean while the camera rolls beside it.",
+  "voice": "After the finish, F1 drivers cover their tyres in scrap rubber on purpose. It lies off the clean line, and hot tyres grab it. They want the weight. Racing wears tyres down, and a car that's too light is out. Spa has no extra lap. George Russell won it in twenty twenty-four, one and a half kilos light. Who got his win?",
+  "facts": [
+    {
+      "claim": "After the flag drivers go off the racing line so hot tyres pick up loose bits of rubber, which adds weight before the weight check",
+      "url": "https://flowracers.com/blog/why-do-f1-drivers-pick-up-rubber",
+      "also": [
+        "https://sportskeeda.com/f1/news-understanding-f1-why-teams-tell-drivers-pick-marbles-race-all-dirty-rubber-tires"
+      ]
+    },
+    {
+      "claim": "Tyre wear makes the car lighter, and a car under the minimum weight is disqualified (Leclerc, China 2025, 1 kg under)",
+      "url": "https://www.formula1.com/en/latest/article/breaking-leclerc-and-gasly-disqualified-from-chinese-grand-prix-over-car.54Vi7LDb8IB3htmZ3OlJTb",
+      "also": [
+        "https://www.the-race.com/formula-1/did-tyre-wear-really-cause-leclercs-chinese-gp-disqualification.md"
+      ]
+    },
+    {
+      "claim": "Belgian GP at Spa, 2024: George Russell won, his car was 1.5 kg under the 798 kg limit, he was disqualified and Lewis Hamilton got the win",
+      "url": "https://racer.com/2024/07/28/russells-car-found-underweight-loses-spa-win-to-hamilton/",
+      "also": [
+        "https://www.fia.com/news/f1-russell-disqualified-belgian-gp-hamilton-inherits-victory"
+      ]
+    },
+    {
+      "claim": "ONE SOURCE, page not named by the search result (the F1.com explainer is the likely one): at Spa cars turn round after the first corner and come back up the pit lane, so there is no lap to pick up rubber. Open it before recording",
+      "url": "https://www.formula1.com/en/latest/article/explained-why-russell-was-stripped-of-belgian-gp-victory-the-rule-that-was.cEuTYfqsXAniVUbSQh4jL"
+    },
+    {
+      "claim": "Do not say the missing lap caused it. Reports call it one possible factor and give tyre wear on a one-stop race as the bigger one",
+      "url": "https://autosport.com/f1/news/were-russells-worn-tyres-the-cause-of-his-spa-f1-disqualification/10640106"
+    },
+    {
+      "claim": "No number for how much rubber is picked up. '1 to 2 kg' is only called a common claim, so keep it off the screen",
+      "url": "https://flowracers.com/?p=4399"
+    }
+  ],
+  "look": {
+    "place": "an empty race track through low hills just before sunset, long shadows, confetti drifting from the finish",
+    "palette": "amber light, plum sky, dusty rose hills, matt black rubber, mint green for the numbers",
+    "camera": "rolls along at hub height right beside the front wheel, one unbroken shot",
+    "draw": "wheel from the kit very large; scrap rubber as hundreds of small curled black crumbs that stick and stay; weight shown as a mint bar fixed at the top"
+  },
+  "storyboard": [
+    {
+      "word": "After",
+      "nth": 1,
+      "see": "Front wheel fills two thirds of the frame, turning. It rolls into a strip of black crumbs and they jump up and stick all over it.",
+      "labels": [
+        "ON PURPOSE"
+      ],
+      "motion": "crumbs spray and stick from the first frame",
+      "transition": "tyre is shaggy within two seconds"
+    },
+    {
+      "word": "lies",
+      "nth": 1,
+      "see": "Camera lifts a little: clean dark line on the left, crumbs on the right, wheel ploughing through the right side.",
+      "labels": [
+        "RACING LINE",
+        "SCRAP RUBBER"
+      ],
+      "motion": "arrow lands on the crumbs, tyre glows faintly with heat",
+      "transition": "mint weight bar slides in at the top"
+    },
+    {
+      "word": "weight",
+      "nth": 1,
+      "see": "Every crumb that sticks nudges the weight bar up.",
+      "labels": [
+        "+ WEIGHT"
+      ],
+      "motion": "bar climbs in tiny steps",
+      "transition": "crumbs fly off backwards"
+    },
+    {
+      "word": "wears",
+      "nth": 1,
+      "see": "Same wheel, time running back through the race: the tread gets visibly thinner and the bar sinks under a red line.",
+      "labels": [
+        "TOO LIGHT = OUT"
+      ],
+      "motion": "tread shrinks, bar drops, red line blinks",
+      "transition": "trees rise on both sides of the road"
+    },
+    {
+      "word": "Spa",
+      "nth": 1,
+      "see": "Same wheel, now among dark pine trees. The road ahead bends straight back into the pit lane and the tyre stays bare.",
+      "labels": [
+        "SPA",
+        "NO EXTRA LAP"
+      ],
+      "motion": "car makes a tight U-turn, camera swings with the wheel",
+      "transition": "weight bar comes to the front"
+    },
+    {
+      "word": "one",
+      "nth": 1,
+      "see": "Wheel stops on a flat scale in the pit lane. Bar stops just under the red line.",
+      "labels": [
+        "1.5 KG TOO LIGHT"
+      ],
+      "motion": "hard stop, bar shakes",
+      "transition": "red flash across the wheel"
+    },
+    {
+      "word": "Who",
+      "nth": 1,
+      "see": "A small gold cup rolls away from the wheel and out of frame. The wheel starts to turn again.",
+      "labels": [
+        "WHO GOT HIS WIN?"
+      ],
+      "motion": "cup rolls off, wheel rolls on towards the crumbs",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "swish",
+      "word": "cover",
+      "nth": 1
+    },
+    {
+      "n": "chain",
+      "word": "scrap",
+      "nth": 1
+    },
+    {
+      "n": "shimmer",
+      "word": "hot",
+      "nth": 1
+    },
+    {
+      "n": "pop",
+      "word": "weight",
+      "nth": 1
+    },
+    {
+      "n": "whoosh_long",
+      "word": "wears",
+      "nth": 1
+    },
+    {
+      "n": "buzz",
+      "word": "out",
+      "nth": 1
+    },
+    {
+      "n": "engine",
+      "word": "Spa",
+      "nth": 1
+    },
+    {
+      "n": "thud",
+      "word": "one",
+      "nth": 1
+    },
+    {
+      "n": "camera",
+      "word": "Who",
+      "nth": 1
+    }
+  ],
+  "bed": "warm lazy guitar loop with soft brushed drums, end of the day feel",
+  "loop": "The wheel rolls off the scale and back into the scrap rubber, which is the first frame.",
+  "comment": "Lewis Hamilton got the win. Should one and a half kilos cost you a race?",
+  "words": 62
+}

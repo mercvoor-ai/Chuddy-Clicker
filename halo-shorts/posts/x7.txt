@@ -1,0 +1,21 @@
+TITLE: F1 Pit Stop vs Your Seat Belt
+BACKUP TITLE 1: Four Tyres Changed Before You Buckle Up
+BACKUP TITLE 2: 1,000 F1 Pit Stops Fit Into One Wheel Change
+
+DESCRIPTION:
+McLaren changed all four tyres on Lando Norris's car in 1.80 seconds at the 2023 Qatar Grand Prix. Putting on a seat belt takes about two seconds, so the crew wins. Changing one wheel yourself takes about 30 minutes, which is enough time for 1,000 of those stops.
+
+Sources:
+https://www.formula1.com/en/latest/article/watch-mclaren-set-new-f1-pit-stop-record-with-spectacularly-quick-tyre.5ZBn7RJxE9iTVmSGfeeVHm
+https://guinnessworldrecords.com/world-records/108666-fastest-formula-one-pit-stop
+https://racingnews365.com/liam-lawson-involved-in-impressive-f1-season-record-during-qatar-gp
+https://www.formula1.com/en/results/2026/awards/fastest-pit-stops
+https://www.nhtsa.gov/speeches-presentations/click-it-or-ticket-kickoff
+https://www.rac.co.uk/drive/advice/car-maintenance/how-to-change-a-tyre/
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #PitStop #F1Explained
+
+PINNED COMMENT: Time yourself buckling up. Did you beat 1.8 seconds?

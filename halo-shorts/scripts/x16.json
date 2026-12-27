@@ -1,0 +1,175 @@
+{
+  "id": "x16",
+  "title": "Can an F1 Car Pull a Cover Out of the Road?",
+  "format": "street cut open like a slice of cake, side view, one car and one metal cover",
+  "template": "C, the test. The cover lifts in the first second, the air shows why, a real case, the second time, then a welder ends it.",
+  "voice": "An F1 car can pull a metal cover right out of the road. Low pressure under the floor sucks it up. In Las Vegas in twenty twenty-three, a loose one tore into Carlos Sainz's Ferrari. Every cover on six kilometres of road was checked. Two years later, one came loose again. They welded it down. Would you trust it?",
+  "facts": [
+    {
+      "claim": "Some modern racing cars make enough vacuum under them to lift a manhole cover out of its seat (Wikipedia). The second link is about the same thing but was only seen as a headline",
+      "url": "https://www.wikipedia.org/wiki/Manhole_cover",
+      "also": [
+        "https://ktnv.com/news/vegas-grand-prix/the-speed-and-force-of-an-f1-car-vs-a-drain-cover"
+      ]
+    },
+    {
+      "claim": "Las Vegas, first practice, 16 November 2023: Carlos Sainz's Ferrari was badly damaged by a loose cover. Reports say his floor sucked it up",
+      "url": "https://www.si.com/onsi/f1/news/las-vegas-grand-prix-breaks-silence-over-drain-cover-damage-that-ruined-carlos-sainz-s-f1-weekend-01jd2k0tbqqn",
+      "also": [
+        "https://www.hagerty.com/media/?p=354207"
+      ]
+    },
+    {
+      "claim": "Reports differ on the part: the FIA said the concrete frame round the cover failed, others say a water valve cover. The voice says 'a loose one' and the picture should show the rim cracking too",
+      "url": "https://www.aol.com/las-vegas-grand-prix-practice-111824807.html",
+      "also": [
+        "https://www.hagerty.com/media/?p=354207"
+      ]
+    },
+    {
+      "claim": "All drain and manhole covers on the 6 km circuit had to be checked",
+      "url": "https://www.inkl.com/news/las-vegas-gp-opening-practice-cancelled-after-cars-damaged-by-drain-covers",
+      "also": [
+        "https://nbcboston.com/news/sports/manhole-cover-on-las-vegas-grand-prix-course-halts-first-practice-of-the-weekend/3194070/?os=win"
+      ]
+    },
+    {
+      "claim": "Las Vegas, November 2025: a loose cover disrupted practice again and it was welded down",
+      "url": "https://malaymail.com/news/sports/2025/11/22/manhole-covers-welded-down-after-disrupted-las-vegas-f1-practice/199310",
+      "also": [
+        "https://thescore.com/formula1/news/3405191"
+      ]
+    }
+  ],
+  "look": {
+    "place": "a clean model of a city street in flat daylight, cut open so we see road, pipe and earth below",
+    "palette": "pale concrete grey, sky blue, safety yellow, one blue-white welding light at the end",
+    "camera": "dead side-on at road level, sliding left to right like a platform game",
+    "draw": "car from the kit in side view, road as a thick cut slab, cover as a round ribbed metal plate, air as blue ribbons under the floor"
+  },
+  "storyboard": [
+    {
+      "word": "An",
+      "nth": 1,
+      "see": "Side view of the cut-open street. The car passes over a round metal cover and the cover jumps straight up out of its hole.",
+      "labels": [
+        "METAL COVER"
+      ],
+      "motion": "car in at speed, cover pops up as the floor passes",
+      "transition": "freeze with the cover in the air"
+    },
+    {
+      "word": "Low",
+      "nth": 1,
+      "see": "Frozen moment. Blue ribbons squeeze through the thin gap under the floor and one big arrow pulls up on the cover.",
+      "labels": [
+        "LOW PRESSURE"
+      ],
+      "motion": "ribbons speed up through the gap, arrow grows",
+      "transition": "slide right along the street"
+    },
+    {
+      "word": "Las",
+      "nth": 1,
+      "see": "A red car, cover half loose, rim cracked. It flips up, hits the floor, sparks and black pieces fly.",
+      "labels": [
+        "LAS VEGAS 2023"
+      ],
+      "motion": "slow for the hit, then the car limps out of frame trailing smoke",
+      "transition": "camera pulls back"
+    },
+    {
+      "word": "Every",
+      "nth": 1,
+      "see": "Long side view of the whole street with dozens of covers. Yellow lights tick over each one in a row.",
+      "labels": [
+        "6 KM",
+        "CHECK THEM ALL"
+      ],
+      "motion": "fast slide with lights ticking on",
+      "transition": "sun jumps across the sky twice"
+    },
+    {
+      "word": "Two",
+      "nth": 1,
+      "see": "Same spot, new day. Cover rattles, then lifts again at one edge.",
+      "labels": [
+        "2025",
+        "AGAIN"
+      ],
+      "motion": "rattle, lift, everything stops",
+      "transition": "a yellow helper cart rolls in"
+    },
+    {
+      "word": "welded",
+      "nth": 1,
+      "see": "Bright welding light runs round the edge of the cover, a glowing ring cools from white to orange.",
+      "labels": [
+        "WELDED"
+      ],
+      "motion": "light circles once, smoke curls up",
+      "transition": "ring goes dark"
+    },
+    {
+      "word": "trust",
+      "nth": 1,
+      "see": "Quiet street. The car lines up on the left again and the cover gives one small rattle.",
+      "labels": [
+        "TRUST IT?"
+      ],
+      "motion": "tiny rattle, car launches",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "whoosh",
+      "word": "pull",
+      "nth": 1
+    },
+    {
+      "n": "clang",
+      "word": "cover",
+      "nth": 1
+    },
+    {
+      "n": "riser",
+      "word": "pressure",
+      "nth": 1
+    },
+    {
+      "n": "glass_hit",
+      "word": "tore",
+      "nth": 1
+    },
+    {
+      "n": "crash",
+      "word": "Ferrari",
+      "nth": 1
+    },
+    {
+      "n": "tick",
+      "word": "checked",
+      "nth": 1
+    },
+    {
+      "n": "clang",
+      "word": "loose",
+      "nth": 2
+    },
+    {
+      "n": "spark",
+      "word": "welded",
+      "nth": 1
+    },
+    {
+      "n": "hydraulic",
+      "word": "trust",
+      "nth": 1
+    }
+  ],
+  "bed": "light plucked strings and hand claps, like a science programme",
+  "loop": "The welded cover rattles once and the car launches at it again, which is the first frame.",
+  "comment": "Would you drive over a manhole cover at full speed after seeing this?",
+  "words": 59
+}

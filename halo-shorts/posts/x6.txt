@@ -1,0 +1,20 @@
+TITLE: One NASCAR Weighs as Much as Two F1 Cars
+BACKUP TITLE 1: F1 vs IndyCar vs NASCAR on the Scales
+BACKUP TITLE 2: How Heavy Is an F1 Car Next to a NASCAR?
+
+DESCRIPTION:
+With the driver in and no fuel, a 2026 F1 car has to weigh at least 768 kg. An IndyCar comes in at about 890 kg. A NASCAR Cup car is over 1,500 kg with driver and fuel, because it has a steel frame, a 5.86-litre V8 and a body made to touch other cars.
+
+Sources:
+https://www.formula1.com/en/latest/article/from-smaller-cars-to-a-bigger-budget-cap-12-rule-changes-you-need-to-know-in.56uUTFhB0z5j3iZfhC0rGP
+https://epaddock.indycar.com/docs/default-source/rules-regulations-and-policies/2026-indycar-rulebook.pdf?sfvrsn=56785b60_58
+https://www.evo.co.uk/racing/207725/the-anatomy-of-a-nascar-cup-car-under-the-skin-of-the-200mph-v8-racer
+https://www.motorsport.com/f1/news/how-much-does-an-f1-car-weigh-in-2023/10437685/
+https://www.motorsport.com/nascar-cup/news/nascars-next-gen-cup-car-what-is-it-and-why-it-is-needed/5389277/
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #NASCAR #IndyCar
+
+PINNED COMMENT: F1, IndyCar or NASCAR: which one are you driving to work?
