@@ -1,0 +1,24 @@
+TITLE: Why F1 Drivers Collect Scrap Rubber After the Race
+BACKUP TITLE 1: F1 Drivers Dirty Their Tyres on Purpose
+BACKUP TITLE 2: He Won at Spa, Then the Scale Said No
+
+DESCRIPTION:
+After the finish, F1 drivers steer off the clean line so their hot tyres pick up loose bits of rubber. It adds a little weight before the car goes on the scale, and a car under the minimum weight is thrown out. At Spa there is no extra lap to do it, and in 2024 George Russell's winning car was 1.5 kg too light. Reports name the missing lap as one possible factor and tyre wear as the bigger one.
+
+Sources:
+https://flowracers.com/blog/why-do-f1-drivers-pick-up-rubber
+https://sportskeeda.com/f1/news-understanding-f1-why-teams-tell-drivers-pick-marbles-race-all-dirty-rubber-tires
+https://www.formula1.com/en/latest/article/breaking-leclerc-and-gasly-disqualified-from-chinese-grand-prix-over-car.54Vi7LDb8IB3htmZ3OlJTb
+https://www.the-race.com/formula-1/did-tyre-wear-really-cause-leclercs-chinese-gp-disqualification.md
+https://racer.com/2024/07/28/russells-car-found-underweight-loses-spa-win-to-hamilton/
+https://www.fia.com/news/f1-russell-disqualified-belgian-gp-hamilton-inherits-victory
+https://www.formula1.com/en/latest/article/explained-why-russell-was-stripped-of-belgian-gp-victory-the-rule-that-was.cEuTYfqsXAniVUbSQh4jL
+https://autosport.com/f1/news/were-russells-worn-tyres-the-cause-of-his-spa-f1-disqualification/10640106
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #SpaGP #F1Explained
+
+PINNED COMMENT: Should one and a half kilos cost you a race?
+PINNED COMMENT REPLY: Lewis Hamilton got the win.

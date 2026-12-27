@@ -1,0 +1,20 @@
+TITLE: What F1 Sparks Are Really Made Of
+BACKUP TITLE 1: F1 Sparks Are Tiny Pieces of the Car
+BACKUP TITLE 2: One Sheet of Paper Cost Him Second Place
+
+DESCRIPTION:
+The sparks under an F1 car are bits of metal. Small blocks in the floor touch the road first, scrape and wear off, so the plank next to them stays thick enough. The plank starts at 10 mm and may lose only 1 mm. In Las Vegas in 2025, Lando Norris lost second place because his was 0.12 mm past that limit, about one sheet of paper.
+
+Sources:
+https://www.autosport.com/f1/news/why-do-formula-1-cars-spark/6839483/
+https://www.thestar.com.my/sport/motorsport/2025/06/04/motor-racing-f1-to-continue-with-titanium-skid-blocks-after-grass-fires
+https://www.skysports.com/share/13474307
+https://www.motorsportmagazine.com/articles/single-seaters/f1/norris-piastri-disqualified-from-las-vegas-gp-over-0-1mm-of-plank-wear-verstappen-back-in-f1-title-hunt/
+https://ij.manual.canon/ij/webmanual/Manual/All/TM-355/EN/PIF/pif_4013_3rc.html
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #Formula1 #F1Explained
+
+PINNED COMMENT: One sheet of paper too thin and second place was gone. Fair rule or too strict?
