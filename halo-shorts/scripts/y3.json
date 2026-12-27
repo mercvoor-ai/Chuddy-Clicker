@@ -1,0 +1,22 @@
+{
+ "title": "Bike Helmet vs Motorcycle Helmet vs F1 Helmet",
+ "format": "three-way versus, same skeleton as the channel's best video",
+ "voice": "Same hard floor. Three different helmets. The bike helmet is mostly foam, so it crushes to save your head. The motorcycle one is tested from over three meters up. The F1 one? Over four and a half. But pedal up a hill, and the light one wins. Until you fall off again.",
+ "facts": [
+  {
+   "claim": "US bike helmet test: dropped from 2 m onto a flat anvil, 6.2 m/s",
+   "url": "https://www.cpsc.gov/FAQ/Bicycle-Helmets",
+   "also": [
+    "https://helmets.org/testing.htm"
+   ]
+  },
+  {
+   "claim": "ECE 22.06 motorcycle helmets: hit at up to 8.2 m/s, the same as a 3.4 m drop",
+   "url": "https://www.dainese.com/demonerosso/moto/how-the-new-ece2206-motorcycle-helmet-homologation-works/651309009.html"
+  },
+  {
+   "claim": "FIA 8860-2018, the F1 standard: hit at 9.5 m/s, the same as a 4.6 m drop",
+   "url": "https://fia.com/sites/default/files/8860-2018_advanced_helmet_5.pdf"
+  }
+ ]
+}

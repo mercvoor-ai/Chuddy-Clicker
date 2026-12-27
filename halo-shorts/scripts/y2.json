@@ -1,0 +1,26 @@
+{
+ "title": "Gas Pump vs Fire Hose vs F1 Fuel Hose",
+ "format": "three-way versus, same skeleton as the channel's best video",
+ "voice": "Same empty tank. Three different hoses. The gas pump needs over a minute to fill it. The fire hose blasts nine liters a second. The F1 hose? Twelve. But the fire hose is full of water, and F1 banned its one in twenty ten. So the gas pump wins. Until you're empty again.",
+ "facts": [
+  {
+   "claim": "US gas pumps are capped at 10 gallons (37.9 L) a minute, so a 50 L tank takes at least 79 seconds",
+   "url": "https://www.jalopnik.com/2318205/why-gas-pumps-limited-10-gallons-per-minute-flow-rate/"
+  },
+  {
+   "claim": "A 1 3/4 inch fire hose flows about 150 gallons a minute = 9.5 L a second",
+   "url": "https://www.fireengineering.com/leadership/1-3-4-inch-hose-the-booster-line-of-the-90s/"
+  },
+  {
+   "claim": "F1 refuelling rigs pumped 12 litres a second (capped at 12.1)",
+   "url": "https://www.f1-fansite.com/glossary/fuel-rig/",
+   "also": [
+    "https://jalopnik.com/1949825/formula-1-in-race-refueling-ban"
+   ]
+  },
+  {
+   "claim": "Refuelling in races was banned from the start of 2010, for cost and safety",
+   "url": "https://www.motorsport.com/f1/news/why-was-refuelling-banned-in-f1/10555079/"
+  }
+ ]
+}

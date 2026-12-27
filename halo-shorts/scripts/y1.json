@@ -1,0 +1,23 @@
+{
+ "title": "Iron vs Ceramic vs F1 Brakes",
+ "format": "three-way versus, same skeleton as the channel's best video",
+ "voice": "Same big stop. Three different brakes. The iron one cooks its pads, so it starts to fade. The ceramic one is happy at seven hundred and fifty degrees. The F1 one? Twelve hundred. But start cold, and the iron one wins. Until the next big stop.",
+ "facts": [
+  {
+   "claim": "F1 brakes: about 400 C at the start of braking, up to 1200 C",
+   "url": "https://www.autosport.com/f1/news/the-ultra-light-material-behind-a-remarkable-f1-attribute/10432823/"
+  },
+  {
+   "claim": "Brembo: carbon ceramic discs comfortable at 1,000 to 1,400 F (about 540 to 760 C)",
+   "url": "https://www.motor1.com/features/761855/carbon-ceramic-brakes-explained/"
+  },
+  {
+   "claim": "Road pads glaze from about 600 to 700 F (315 to 371 C) and lose friction: brake fade",
+   "url": "https://www.jalopnik.com/2081777/what-causes-brakes-overheat-what-to-do/"
+  },
+  {
+   "claim": "Racing carbon-carbon brakes do not really work when cold",
+   "url": "https://autos.yahoo.com/carbon-carbon-racing-brakes-nothing-163000910.html"
+  }
+ ]
+}

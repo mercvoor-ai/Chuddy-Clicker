@@ -1,0 +1,21 @@
+TITLE: Iron vs Ceramic vs F1 Brakes
+BACKUP TITLE 1: F1 Brakes Hit 1,200°C. Your Car's Would Quit
+BACKUP TITLE 2: The Cheapest Brake Wins This One
+
+DESCRIPTION:
+Three brake discs do the same big stop. Road pads start losing grip once they pass roughly 315 to 370°C, Brembo says its carbon-ceramic discs are happy up to about 760°C, and an F1 brake can hit 1,200°C. Then everything goes cold, and the F1 brake barely works at all.
+
+Temperatures on screen are the working ranges from the sources below. The race between the discs is an illustration, not a lab test.
+
+Sources:
+https://www.autosport.com/f1/news/the-ultra-light-material-behind-a-remarkable-f1-attribute/10432823/
+https://www.motor1.com/features/761855/carbon-ceramic-brakes-explained/
+https://www.jalopnik.com/2081777/what-causes-brakes-overheat-what-to-do/
+https://autos.yahoo.com/carbon-carbon-racing-brakes-nothing-163000910.html
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #Formula1 #Brakes #F1Shorts #FormulaOne #CarbonCeramic #Brembo #F1Tech #Motorsport #Racing #Cars #CarFacts #Engineering #HowItWorks #Shorts
+
+PINNED COMMENT: It's freezing and you need to stop right now. Iron, ceramic or F1?

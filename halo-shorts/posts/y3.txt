@@ -1,0 +1,21 @@
+TITLE: Bike Helmet vs Motorcycle Helmet vs F1 Helmet
+BACKUP TITLE 1: How High Can You Drop an F1 Helmet?
+BACKUP TITLE 2: The Weakest Helmet Wins This One
+
+DESCRIPTION:
+Three helmets hit the same hard floor. A US bike helmet is tested with a 2 meter drop, and its foam is meant to crush. A motorcycle helmet (ECE 22.06) gets hit at up to 8.2 meters a second, and an F1 helmet (FIA 8860-2018) at 9.5.
+
+The 3.4 and 4.6 meter heights are worked out from those test speeds: that's how far you'd have to drop something to hit that fast. Every helmet here is built for its own job, so don't wear a bike helmet on a motorcycle.
+
+Sources:
+https://www.cpsc.gov/FAQ/Bicycle-Helmets
+https://helmets.org/testing.htm
+https://www.dainese.com/demonerosso/moto/how-the-new-ece2206-motorcycle-helmet-homologation-works/651309009.html
+https://fia.com/sites/default/files/8860-2018_advanced_helmet_5.pdf
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #Formula1 #Helmet #F1Shorts #FormulaOne #F1Helmet #Motorcycle #Cycling #BikeHelmet #CrashTest #F1Tech #Motorsport #Racing #HowItWorks #Shorts
+
+PINNED COMMENT: You have to wear one of these to school for a week. Which one?
