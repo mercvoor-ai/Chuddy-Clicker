@@ -12,7 +12,7 @@
 import * as T from 'three';
 import { rng } from '/src/kit/ui.js';
 import { createPost, resolveLook } from '/src/kit/post.js';
-const q = new URLSearchParams(location.search), id = q.get('v'), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2, FPS = 30;
+const q = new URLSearchParams(location.search), id = q.get('v'), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2, FPS = +(q.get('fps') || 30);
 const gs = +(q.get('gs') || 1), GW = Math.round(W * gs / 2) * 2, GH = Math.round(H * gs / 2) * 2;   // 3D is drawn at gs x size and scaled up; labels stay full size
 Math.random = rng(1234);                                   // every worker must build the very same scene
 await Promise.all(['Archivo Black', 'Cap Sans', 'Noodle Hand'].map(f => document.fonts.load(`40px "${f}"`)));
