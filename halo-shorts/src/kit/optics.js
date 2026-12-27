@@ -1,4 +1,34 @@
-// Optics: planar reflections, light beams, sun shafts, dust, ground haze, contact shadows. No GPU here, so all of it is built for few pixels and few draw calls.
+// Optics: planar reflections, visible light, dust, mist, contact shadows. No GPU here, so everything is built for few pixels and few draw calls.
+//
+//   const floor = makeMirrorFloor({ width: 60, depth: 60, strength: .7, rough: .14, base: '#12141a' });         // polished stage
+//   const floor = makeMirrorFloor({ width: 40, depth: 120, strength: 1, rough: .3, tile: 2, base: pbr('asphalt'), puddles: .3, pools: [[1.5, 3, 1.1]] });   // damp road
+//   const floor = makeMirrorFloor({ width: 30, depth: 20, strength: .8, rough: .2, tile: 6, base: pbr('wood', { rough: .3 }) });      // varnished desk
+//   const road  = makeMirrorFloor({ mesh: someFlatMesh, strength: .8, damp: .5 });                             // turns a mesh you already have into a mirror (returns it)
+//   scene.add(floor); floor.userData.only([car]);                 // ONLY these show in the mirror. Keep it short: every object in it is drawn twice.
+//   render(t, R) { ...move everything, set the camera...; floor.userData.update(R, scene, camera); R.render(scene, camera); }
+//   LAW: update() comes directly before R.render() of the same scene and camera, once per scissor band (after setViewport), after everything has moved.
+//   It also draws the shadow maps, and the R.render() right after it reuses them, so shadows are not paid for twice.
+//   strength 0 to 1.4   rough .05 polished, .15 stage, .25 satin, .35 damp   fresnel .35 = share left when you look straight down   res .33 = size of the mirror picture
+//   puddles 0 to 1 = how much of the floor is wet   pools [[x, z, radius], ...] = a puddle exactly there (up to 6)   damp 0 to 1 = wet film between them
+//   sky = how much puddles show the scene.environment   tile = metres per texture repeat   warp = how much the floor's relief shakes the picture   mask = texture, white = mirror
+//   userData.skip([...]) hides things from the mirror (without only(), everything is in it)   userData.set({ strength, rough, puddles, damp, tint })   userData.scroll(metres) moves the floor under a parked car
+//   A roughnessMap breaks the mirror up by itself (breakup: 0 turns that off). The mirror shows the sides that face the camera from below: light them, or it stays black.
+//
+//   const s = spot({ from: [-3, 6, -2], to: [0, 0, 0], r1: 2, power: 5, beam: .5, shadow: true }); scene.add(s);   // real SpotLight + visible beam + glowing lamp
+//   s.userData.at(t); s.userData.level(k); s.userData.aim(from, to);          // drift the haze, dim everything together, swing the lamp
+//   makeBeam({ from, to, r0, r1, color, intensity, haze })                    // the beam alone (headlight, torch). It passes BEHIND whatever stands in it and dies out above floor (y, default 0).
+//   makeSunShafts({ dir, count, length, width, color, intensity, area })      // dir points AT the sun, like MOOD.day.dir. Shows best against something darker than the sky.
+//   makeGodCurtain({ width, height, color, intensity, source })               // upright sheet of rays, put it 3 to 8 m behind the subject, facing +z
+//   makeDust({ box, count, size, color, beam: s })                            // motes; bright inside the beam(s), faint outside. Position it at the middle of its box.
+//   makeHaze({ y, height, color, density, size })                             // low mist, best with the camera more than .3 m above it
+//   makeContactShadow({ car: true })  or  ({ size: [x, z], strength })        // soft dark blob; add it to the scene (or the car), not to the mirror list
+//   Everything has userData.at(t) (pure function of t) and userData.level(0..1) to fade it. Values above 1 glow.
+//
+// Extra time per picture at 1080 x 1920, full 3D size, fastest of 3, while other renders shared the 4 cores (about half of it at the final --gs .72, less on a quiet machine):
+//   dark stage, car, 2 spot lights    337 ms   + mirror 153   + 2 beams 104   + dust 12   + contact shadow 26   everything together + 211
+//   road, car, sky                    452 ms   + mirror with puddles 131   + 7 sun shafts 94   + haze 77
+//   desk, 3 boards, car               308 ms   + mirror 129   + god curtain 56
+// Cheaper: fewer things in only([...]), res .25, beams that fill less of the picture, 1 haze sheet.
 import * as T from 'three';
 import { rng } from './ui.js';
 const V3 = T.Vector3, v3 = a => a && a.isVector3 ? a.clone() : new V3(...a), lin = (c, k = 1) => new T.Color(c ?? '#ffffff').multiplyScalar(k), UP = new V3(0, 1, 0);
@@ -21,37 +51,43 @@ let _blur; function blurPass() {
     fragmentShader: `uniform sampler2D tC, tD; uniform vec4 uC, uP; uniform vec2 uR, uPx; uniform float uMax; varying vec2 vUv; const vec3 K[${TAPS}] = vec3[${TAPS}](${KERNEL.join(',')});
       // share of the ray's path that lies behind the mirror: 0 where a thing touches the floor, towards 1 far above it
       float gap(vec2 u){ float z = textureLod(tD, u, 0.).r; if (z > .999999) return 1.; vec3 d = vec3((u*2.-1.+uP.zw)*uP.xy, -1.); return clamp(2.*z/max(dot(uC.xyz, d), 1e-5), 0., 1.); }
-      void main(){ vec2 R = uR*gap(vUv); R *= min(1., uMax/max(R.x, 1e-6)); R = max(R, uPx*.8); float side = sqrt(3.1416*R.x*R.y/(uPx.x*uPx.y)/${TAPS}.), lod = max(0., log2(side)); vec4 s = min(textureLod(tC, vUv, lod*.6), 24.)*.6; float W = .6;
+      void main(){ float g0 = gap(vUv); if (g0 > .99) { vec2 e = uPx*2.2; g0 = min(g0, min(min(gap(vUv+e), gap(vUv-e)), min(gap(vUv+vec2(e.x,-e.y)), gap(vUv+vec2(-e.x,e.y))))); } vec2 R = uR*g0; R *= min(1., uMax/max(R.x, 1e-6)); R = max(R, uPx*.8); float side = sqrt(3.1416*R.x*R.y/(uPx.x*uPx.y)/${TAPS}.), lod = max(0., log2(side)); vec4 s = min(textureLod(tC, vUv, lod*.6), 24.)*.6; float W = .6;
         for (int i=0;i<${TAPS};i++){ vec2 q = vUv + K[i].xy*R; float reach = clamp((min(uR.x*gap(q), uMax) + uPx.x)/(K[i].z*R.x + uPx.x*.5), 0., 1.), w = reach*reach; s += min(textureLod(tC, q, lod), 24.)*w; W += w; } gl_FragColor = s/W; }` });
   const q = new T.Mesh(new T.PlaneGeometry(2, 2), m); q.frustumCulled = false; const s = new T.Scene(); s.add(q); return _blur = { s, m };
 }
 let nextLayer = 31;
-export function makeMirrorFloor({ width = 40, depth = 40, y = 0, strength = .5, rough = .25, tint = '#ffffff', res = .33, base, tile = 0, puddles = 0, damp = .35, warp = .02, fresnel = .35, mask = null, breakup = 1, mesh = null } = {}) {
+export function makeMirrorFloor({ width = 40, depth = 40, y = 0, strength = .5, rough = .25, tint = '#ffffff', res = .33, base, tile = 0, puddles = 0, pools = [], damp = puddles || pools.length ? .4 : 0, warp = .02, fresnel = .35, mask = null, breakup = 1, sky = puddles || pools.length ? .45 : 0, mesh = null } = {}) {
   let src = base && base.isMaterial ? base : mesh && base === undefined ? mesh.material : new T.MeshStandardMaterial({ color: base ?? '#15171c', roughness: Math.min(.9, .25 + rough), metalness: 0 });
   const mat = src.clone(), prev = src.onBeforeCompile, key = src.customProgramCacheKey; const floor = mesh || new T.Mesh(new T.PlaneGeometry(width, depth), mat); floor.material = mat; floor.receiveShadow = true;
   if (!mesh) { floor.rotation.x = -Math.PI / 2; floor.position.y = y; if (tile) { const uv = floor.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * width / tile, uv.getY(i) * depth / tile); } }
-  const has = !!mat.roughnessMap, U = { tMir: { value: null }, tMirRaw: { value: null }, uMirM: { value: new T.Matrix4() }, uMirK: { value: strength }, uMirF: { value: fresnel }, uMirTint: { value: lin(tint) }, uMirWarp: { value: warp }, uMirPud: { value: puddles }, uMirDamp: { value: damp }, uMirBreak: { value: breakup }, uMirN: { value: noiseTex() }, uMirMask: { value: mask } };
-  mat.customProgramCacheKey = () => `${key ? key.call(src) : ''}|mirror${puddles ? 'P' : ''}${mask ? 'M' : ''}`;
+  const wet = !!(puddles || pools.length || damp), np = Math.min(6, pools.length), U = { uMirPool: { value: pools.slice(0, 6).map(p => new V3(...p)) }, tMir: { value: null }, tMirRaw: { value: null }, uMirM: { value: new T.Matrix4() }, uMirK: { value: strength }, uMirF: { value: fresnel }, uMirTint: { value: lin(tint) }, uMirWarp: { value: warp }, uMirPud: { value: puddles }, uMirDamp: { value: damp }, uMirBreak: { value: breakup }, uMirSky: { value: sky }, uMirN: { value: noiseTex() }, uMirMask: { value: mask } };
+  mat.customProgramCacheKey = () => `${key ? key.call(src) : ''}|mirror${wet ? 'P' + np : ''}${mask ? 'M' : ''}`;
   mat.onBeforeCompile = (sh, R) => {
-    if (prev) prev.call(mat, sh, R); Object.assign(sh.uniforms, U); const def = `${puddles ? '#define MIR_PUD\n' : ''}${mask ? '#define MIR_MASK\n' : ''}`;
-    sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform mat4 uMirM; varying vec4 vMir; varying vec2 vMirL, vMirUv;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvMir = uMirM * modelMatrix * vec4(transformed, 1.); vMirL = transformed.xy; vMirUv = uv;');
-    sh.fragmentShader = def + sh.fragmentShader.replace('void main() {', 'uniform sampler2D tMir, tMirRaw, uMirN, uMirMask; uniform float uMirK, uMirF, uMirWarp, uMirPud, uMirDamp, uMirBreak; uniform vec3 uMirTint; varying vec4 vMir; varying vec2 vMirL, vMirUv;\nvoid main() {\nfloat mirPud = 0.;')
+    if (prev) prev.call(mat, sh, R); Object.assign(sh.uniforms, U); const def = `${wet ? '#define MIR_PUD\n' : ''}${mask ? '#define MIR_MASK\n' : ''}`;
+    sh.vertexShader = sh.vertexShader.replace('void main() {', 'uniform mat4 uMirM; varying vec4 vMir; varying vec2 vMirL, vMirUv;\nvoid main() {').replace('#include <project_vertex>', '#include <project_vertex>\nvMir = uMirM * modelMatrix * vec4(transformed, 1.); vMirL = (modelMatrix * vec4(transformed, 1.)).xz - modelMatrix[3].xz; vMirUv = uv;');
+    sh.fragmentShader = def + sh.fragmentShader.replace('void main() {', `uniform sampler2D tMir, tMirRaw, uMirN, uMirMask; uniform float uMirK, uMirF, uMirWarp, uMirPud, uMirDamp, uMirBreak, uMirSky; uniform vec3 uMirTint; varying vec4 vMir; varying vec2 vMirL, vMirUv; ${np ? `uniform vec3 uMirPool[${np}];` : ''}\nvec4 mirTex(vec2 u){ vec2 s = vec2(textureSize(tMir, 0)), p = u*s-.5, f = fract(p), f2 = f*f, f3 = f2*f; p -= f; vec2 w0 = (1.-3.*f+3.*f2-f3)/6., w1 = (4.-6.*f2+3.*f3)/6., w3 = f3/6., g0 = w0+w1, g1 = 1.-g0, a = (p+w1/g0-.5)/s, b = (p+w3/g1+1.5)/s; return g0.y*(g0.x*texture2D(tMir, a) + g1.x*texture2D(tMir, vec2(b.x, a.y))) + g1.y*(g0.x*texture2D(tMir, vec2(a.x, b.y)) + g1.x*texture2D(tMir, b)); }\nvoid main() {\nfloat mirPud = 0.;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         #ifdef MIR_PUD
-          float pn = texture2D(uMirN, vMirL*.0417).b*.8 + texture2D(uMirN, vMirL*.1667).r*.2; mirPud = smoothstep(1.02-uMirPud, 1.14-uMirPud, pn*.8+.2); diffuseColor.rgb *= mix(1., .4, mirPud); roughnessFactor = mix(roughnessFactor, .07, mirPud);
+          float pn = texture2D(uMirN, vMirL*.0417).b*.5 + texture2D(uMirN, vMirL*.125+.3).r*.42 + texture2D(uMirN, vMirL*.5).g*.08; ${np ? `for (int i=0;i<${np};i++){ vec2 e = (vMirL-uMirPool[i].xy)/uMirPool[i].z; pn += .75*exp(-1.4*dot(e, e)) - .02; }` : ''} mirPud = smoothstep(.86-uMirPud*.72, .92-uMirPud*.72, pn); diffuseColor.rgb *= mix(1.-.45*uMirDamp, .4, mirPud); roughnessFactor = mix(roughnessFactor*(1.-.5*uMirDamp), .07, mirPud);
         #endif`)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = normalize(mix(normal, nonPerturbedNormal, mirPud*.96));')
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        #ifdef MIR_PUD
+          material.specularColor = mix(material.specularColor, vec3(uMirSky), mirPud);
+        #else
+          material.specularColor = max(material.specularColor, vec3(uMirSky));
+        #endif`)
       .replace('#include <opaque_fragment>', `{ vec2 mq = vMir.xy/vMir.w + (normal - nonPerturbedNormal).xy*uMirWarp; float mc = clamp(dot(normalize(vViewPosition), nonPerturbedNormal), 0., 1.), mf = mix(uMirF, 1., pow(1.-mc, 3.)), mm = 1.;
         #ifdef USE_ROUGHNESSMAP
           mm = mix(1., 1. - .85*smoothstep(.12, .8, roughnessFactor), uMirBreak);
         #endif
         #ifdef MIR_PUD
-          mm = mix(mm*uMirDamp, 1., mirPud);
+          mm = mix(uMirDamp*(.6+.4*mm), 1., mirPud);
         #endif
         #ifdef MIR_MASK
           mm *= texture2D(uMirMask, vMirUv).r;
         #endif
-        vec4 mr = texture2D(tMir, mq);
+        vec4 mr = mirTex(mq);
         #ifdef MIR_PUD
           mr = mix(mr, textureLod(tMirRaw, mq, .6), mirPud*.85);
         #endif
@@ -61,18 +97,18 @@ export function makeMirrorFloor({ width = 40, depth = 40, y = 0, strength = .5, 
   // --- the mirror pass
   const layer = nextLayer--; if (nextLayer < 12) nextLayer = 31;
   const cam = new T.PerspectiveCamera(), sets = new Map(), n = new V3(), p0 = new V3(), eye = new V3(), dir = new V3(), look = new V3(), rot = new T.Matrix4(), plane = new T.Plane(), clip = new T.Vector4(), q = new T.Vector4(), oldC = new T.Color(), cur = new T.Vector4(), vp = new T.Vector4(), sc = new T.Vector4(), M = new T.Matrix4(), box = [new T.Vector4(), new T.Vector4(), new T.Vector4(), new T.Vector4()];
-  let list = null, skip = [];
+  if (!floor.geometry.boundingBox) floor.geometry.computeBoundingBox(); const bb = floor.geometry.boundingBox, flat = bb.max.z - bb.min.z < 1e-3 * (bb.max.x - bb.min.x); let list = null, skip = [];
   const targets = (w, h) => { const k = w + 'x' + h; let s = sets.get(k); if (s) { sets.delete(k); sets.set(k, s); return s; } if (sets.size > 3) { const [k0, o] = sets.entries().next().value; o.a.depthTexture.dispose(); o.a.dispose(); o.b.dispose(); sets.delete(k0); }
-    const a = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }), b = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false }); s = { a, b }; sets.set(k, s); return s; };
+    const a = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, minFilter: T.LinearMipmapLinearFilter, generateMipmaps: true, samples: rough < .35 || wet ? 4 : 0, depthTexture: new T.DepthTexture(w, h, T.UnsignedIntType) }), b = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, depthBuffer: false }); s = { a, b }; sets.set(k, s); return s; };
   // part of the mirror picture the floor can show, in 0..1; null when the floor is out of view
-  const bounds = () => { const g = floor.geometry; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox; box[0].set(b.min.x, b.min.y, 0, 1); box[1].set(b.max.x, b.min.y, 0, 1); box[2].set(b.max.x, b.max.y, 0, 1); box[3].set(b.min.x, b.max.y, 0, 1); box.forEach(v => v.applyMatrix4(M)); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const put = (x, y2, w) => { x0 = Math.min(x0, x / w); x1 = Math.max(x1, x / w); y0 = Math.min(y0, y2 / w); y1 = Math.max(y1, y2 / w); }, e = .01;
+  const bounds = () => { const b = bb; [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([i, j], k) => { const x = i ? b.max.x : b.min.x; if (flat) box[k].set(x, j ? b.max.y : b.min.y, 0, 1); else box[k].set(x, b.max.y, j ? b.max.z : b.min.z, 1); }); box.forEach(v => v.applyMatrix4(M)); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; const put = (x, y2, w) => { x0 = Math.min(x0, x / w); x1 = Math.max(x1, x / w); y0 = Math.min(y0, y2 / w); y1 = Math.max(y1, y2 / w); }, e = .01;
     for (let i = 0; i < 4; i++) { const a = box[i], c = box[(i + 1) % 4]; if (a.w > e) put(a.x, a.y, a.w); if ((a.w > e) !== (c.w > e)) { const k = (e - a.w) / (c.w - a.w); put(a.x + (c.x - a.x) * k, a.y + (c.y - a.y) * k, e); } } const m = .03; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(1, x1 + m); y1 = Math.min(1, y1 + m); return x1 > x0 && y1 > y0 ? [x0, y0, x1, y1] : null; };
   floor.userData.only = a => { list = a ? [].concat(a) : null; return floor; }; floor.userData.skip = a => { skip = [].concat(a || []); return floor; };
   floor.userData.set = o => { if (o.strength !== undefined) U.uMirK.value = strength = o.strength; if (o.rough !== undefined) rough = o.rough; if (o.puddles !== undefined) U.uMirPud.value = o.puddles; if (o.damp !== undefined) U.uMirDamp.value = o.damp; if (o.tint !== undefined) U.uMirTint.value.copy(lin(o.tint)); if (o.warp !== undefined) U.uMirWarp.value = o.warp; return floor; };
   floor.userData.scroll = d => { const L = 24; floor.position.z = -(((d % L) + L) % L); return floor; };
   floor.userData.uniforms = U;
   floor.userData.update = (R, scene, camera) => {
-    floor.updateWorldMatrix(true, false); camera.updateWorldMatrix(true, false); camera.matrixWorldInverse.copy(camera.matrixWorld).invert(); p0.setFromMatrixPosition(floor.matrixWorld); n.set(0, 0, 1).transformDirection(floor.matrixWorld); eye.setFromMatrixPosition(camera.matrixWorld);
+    floor.updateWorldMatrix(true, false); camera.updateWorldMatrix(true, false); camera.matrixWorldInverse.copy(camera.matrixWorld).invert(); if (flat) { p0.set(0, 0, bb.max.z).applyMatrix4(floor.matrixWorld); n.set(0, 0, 1).transformDirection(floor.matrixWorld); } else { p0.copy(floor.geometry.boundingBox.max).applyMatrix4(floor.matrixWorld); n.set(0, 1, 0).transformDirection(floor.matrixWorld); } eye.setFromMatrixPosition(camera.matrixWorld);
     if (!floor.visible || strength <= 0 || eye.clone().sub(p0).dot(n) <= 1e-4) { U.uMirK.value = 0; return false; } U.uMirK.value = strength;
     // the film camera reflected in the plane
     rot.extractRotation(camera.matrixWorld); dir.subVectors(p0, eye).reflect(n).negate().add(p0); look.set(0, 0, -1).applyMatrix4(rot).add(eye); look.subVectors(p0, look).reflect(n).negate().add(p0); cam.position.copy(dir); cam.up.set(0, 1, 0).applyMatrix4(rot).reflect(n); cam.lookAt(look); cam.near = camera.near; cam.far = camera.far; cam.updateMatrixWorld(); cam.projectionMatrix.copy(camera.projectionMatrix);
@@ -149,9 +185,9 @@ export function makeDust({ box = [6, 3, 6], count = 220, size = .012, color = '#
 }
 
 // Low mist: a few big soft sheets between y and y + height, thinner at the rim and right in front of the camera.
-export function makeHaze({ y = .05, height = .5, color = '#cfd8e6', density = .25, size = 24, sheets = 2, speed = 1, scale = .07, seed = 0 } = {}) {
+export function makeHaze({ y = .05, height = .5, color = '#cfd8e6', density = .3, size = 24, sheets = 2, speed = 1, scale = .07, seed = 0 } = {}) {
   const g = new T.Group(), U = []; for (let i = 0; i < sheets; i++) { const k = sheets > 1 ? i / (sheets - 1) : 0, u = { uCol: { value: lin(color) }, uD: { value: density * (1 - .45 * k) }, uT: { value: 0 }, uV: { value: new T.Vector4(size / 2, scale * (1 + .35 * i), i * .37 + seed * .13, speed) }, uN: { value: noiseTex() } };
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 vW; varying vec2 vP; void main(){ vP = position.xy; vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader: `uniform vec3 uCol; uniform float uD, uT; uniform vec4 uV; uniform sampler2D uN; varying vec3 vW; varying vec2 vP; void main(){ float r = length(vP)/uV.x; if (r > 1.) discard; vec2 q = vP*uV.y + uV.z, m = vec2(.011, .006)*uT*uV.w; float a = texture2D(uN, q + m).r*texture2D(uN, q*1.9 - m*1.4).g; vec3 V = vW - cameraPosition; float z = length(V); a = smoothstep(.06, .6, a)*smoothstep(1., .35, r)*smoothstep(.3, 1.6, z)*smoothstep(0., .1, abs(V.y)/z); gl_FragColor = vec4(uCol, a*uD*1.6); ${TAIL} }` });
+    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: u, vertexShader: 'varying vec3 vW; varying vec2 vP; void main(){ vP = position.xy; vec4 w = modelMatrix*vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }', fragmentShader: `uniform vec3 uCol; uniform float uD, uT; uniform vec4 uV; uniform sampler2D uN; varying vec3 vW; varying vec2 vP; void main(){ float r = length(vP)/uV.x; if (r > 1.) discard; vec2 q = vP*uV.y + uV.z, m = vec2(.011, .006)*uT*uV.w; float a = texture2D(uN, q + m).r*texture2D(uN, q*1.9 - m*1.4).g; vec3 V = vW - cameraPosition; float z = length(V); a = smoothstep(.12, .7, a)*smoothstep(1., .3, r)*smoothstep(1., 5., z)*smoothstep(0., .1, abs(V.y)/z); gl_FragColor = vec4(uCol, min(.85, a*uD*1.4)); ${TAIL} }` });
     const o = new T.Mesh(new T.PlaneGeometry(size, size), m); o.rotation.x = -Math.PI / 2; o.position.y = y + height * k; o.renderOrder = 3 + i; g.add(o); U.push(u); }
   Object.assign(g.userData, { at: t => { U.forEach(u => { u.uT.value = t; }); return g; }, level: k => { U.forEach((u, i) => { u.uD.value = density * k * (1 - .45 * (sheets > 1 ? i / (sheets - 1) : 0)); }); g.visible = k > .001; return g; } }); return g;
 }

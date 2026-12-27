@@ -18,9 +18,8 @@ function golden(T) {
   const w = 2048, h = 1024, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), Y = e => h * (.5 - e / 180), grad = (stops, x0, x1, a) => { const q = g.createLinearGradient(0, Y(90), 0, Y(0)); for (const [e, col] of stops) q.addColorStop(1 - e / 90, col); g.globalAlpha = a; g.fillStyle = q; g.fillRect(x0, 0, x1 - x0, h / 2 + 1); g.globalAlpha = 1; };
   grad([[90, '#141c52'], [48, '#2f3a86'], [30, '#6a55a0'], [18, '#c06a93'], [9, '#f08a6c'], [3, '#ffb067'], [0, '#ffc77d']], 0, w, 1);
   const sx = w * SUN.u, sy = Y(SUN.el), glow = (r, a, col) => { for (const dx of [-w, 0, w]) { const q = g.createRadialGradient(sx + dx, sy, 0, sx + dx, sy, r); q.addColorStop(0, `rgba(${col},${a})`); q.addColorStop(.45, `rgba(${col},${a * .38})`); q.addColorStop(1, `rgba(${col},0)`); g.fillStyle = q; g.fillRect(sx + dx - r, sy - r, 2 * r, 2 * r); } };
-  g.save(); g.translate(0, sy * .45); g.scale(1, .55); glow(620, .75, '255,170,70'); g.restore(); glow(300, .8, '255,196,96'); glow(120, .95, '255,232,170');
+  g.save(); g.translate(0, sy * .45); g.scale(1, .55); glow(620, .7, '255,166,66'); g.restore(); glow(330, .55, '255,186,84'); glow(150, .45, '255,206,120');
   const r = rng(21); for (let i = 0; i < 46; i++) { const cx = r() * w, e = 7 + 26 * r() ** 1.4, cy = Y(e), len = 90 + 260 * r(), th = 5 + 11 * r(), near = 1 - Math.min(1, Math.abs(cx - sx) / 700); for (let k = 0; k < 26; k++) { const x = cx + (r() - .5) * len, y = cy + (r() - .5) * th * 1.6, q = th * (1 + 2.2 * r()), b = g.createRadialGradient(x, y, 0, x, y, q); const top = `255,${190 + 40 * near | 0},${150 + 50 * near | 0}`; b.addColorStop(0, `rgba(${k % 3 ? top : '150,84,130'},${.16 + .1 * near})`); b.addColorStop(1, 'rgba(255,190,150,0)'); g.fillStyle = b; g.save(); g.translate(x, y); g.scale(3.2, 1); g.translate(-x, -y); g.fillRect(x - q, y - q, 2 * q, 2 * q); g.restore(); } }
-  g.fillStyle = '#ffe9b8'; g.beginPath(); g.arc(sx, sy, 17, 0, 7); g.fill();
   const gr = g.createLinearGradient(0, h / 2, 0, h); gr.addColorStop(0, '#c98d62'); gr.addColorStop(.05, '#7d5a55'); gr.addColorStop(.3, '#4a3b46'); gr.addColorStop(1, '#2a2430'); g.fillStyle = gr; g.fillRect(0, h / 2, w, h / 2); g.fillStyle = 'rgba(40,28,44,.85)'; for (const u of [.12, .38, .62, .88]) g.fillRect(w * u - 90, h * .475, 180, h * .028);
   const t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.mapping = T.EquirectangularReflectionMapping; t.anisotropy = 8; return t;
 }
@@ -64,15 +63,17 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
   const sun = new T.DirectionalLight('#ffd7a0', 3.5), hemi = new T.HemisphereLight('#a7a5e6', '#6d5348', .95), rim = new T.DirectionalLight('#8f9dff', .9); sun.position.set(5.5, 5.2, 7); rim.position.set(-6, 5, -7); scene.add(sun, sun.target, hemi, rim);
   sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -3.4, right: 3.4, top: 3.4, bottom: -3.4, near: .5, far: 30 }); sun.shadow.bias = -.0003; sun.shadow.normalBias = .012; sun.shadow.radius = 3;
   // the real sun: a small disc far brighter than white, so it blooms and throws shafts past the bar
-  const disc0 = new T.Mesh(new T.CircleGeometry(6, 48), new T.MeshBasicMaterial({ color: new T.Color(11, 6.6, 2.9), fog: false })), SD = V(Math.sin(SUN.az), Math.tan(SUN.el * Math.PI / 180), Math.cos(SUN.az)); disc0.position.copy(SD).multiplyScalar(372); disc0.lookAt(0, 1, 0); scene.add(disc0);
+  const disc0 = new T.Mesh(new T.CircleGeometry(7, 48), new T.MeshBasicMaterial({ color: new T.Color(34, 22, 10), fog: false })), SD = V(Math.sin(SUN.az), Math.tan(SUN.el * Math.PI / 180), Math.cos(SUN.az)); disc0.position.copy(SD).multiplyScalar(372); disc0.lookAt(0, 1, 0); scene.add(disc0);
   const sunOn = (f, cx, cy) => [cx - f * Math.tan(SUN.az), cy - f * Math.tan(SUN.el * Math.PI / 180) / Math.cos(SUN.az)];                              // where it lands in an eye view
   const track = makeTrack({ gantry: false, wet: true }); scene.add(track);
   const car = makeCar({ base: '#f4efe6', accent: '#0c8288', line: '#ffb52e', haloColor: '#1b1e25' }); scene.add(car);
   const rival = makeCar({ base: '#12357d', accent: '#ffd32a', helmet: { base: '#35e06f', stripe: '#ffffff' } }); rival.position.set(0, 0, 36); scene.add(rival);
+  const streak = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, vertexShader: 'varying vec2 p; void main(){ p = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 p; void main(){ float g = exp(-p.x * p.x * 9.) * exp(-p.y * p.y * 4.2); gl_FragColor = vec4(vec3(1., .62, .27) * 5.5 * g + vec3(1., .8, .5) * 5. * exp(-p.x * p.x * 60.) * exp(-p.y * p.y * 9.), g); }' })); streak.scale.set(26, 52, 1); streak.position.copy(SD).multiplyScalar(371); streak.lookAt(0, 1, 0); streak.layers.disable(0); streak.frustumCulled = false; scene.add(streak);
   // damp road: the planar mirror sits on the track's own asphalt
-  let road = null; track.traverse(o => { const m = o.isMesh && o.material.map; if (m && m.image && m.image.height === 2048 && !road) road = o; });
-  if (road) { road.material.envMapIntensity = .30; road.material.envMap = scene.environment; makeMirrorFloor({ mesh: road, strength: .85, rough: .36, puddles: .40, damp: .45, res: .3, warp: .03, fresnel: .3 }); road.userData.only([rival, disc0, track]); }
-  const wet = on => { if (road) { road.userData.set({ strength: on ? .85 : 0 }); if (!on) road.userData.uniforms.uMirK.value = 0; } };
+  // (the road is made of several tiles, so one big unseen plane does the mirror sums and lends its material to every tile)
+  const tiles = []; track.traverse(o => { const m = o.isMesh && o.material.map; if (m && m.image && m.image.height === 2048) tiles.push(o); }); let road = null;
+  if (tiles.length) { const m = tiles[0].material; m.envMap = scene.environment; m.envMapIntensity = .30; if (m.normalScale) m.normalScale.set(.30, .30); m.color.set('#cfc6d0'); road = makeMirrorFloor({ width: 13, depth: 330, base: m, strength: 1, rough: .30, puddles: 0, sky: 0, damp: .8, res: .3, warp: .03, fresnel: .5, breakup: .35 }); road.position.z = 130; tiles.forEach(o => { o.material = road.material; }); road.userData.only([rival, streak, track]).userData.skip(tiles); }
+  const wet = on => { if (road) { road.userData.set({ strength: on ? 1 : 0 }); if (!on) road.userData.uniforms.uMirK.value = 0; } };
   // dust in the light, drawn last, always between the lens and the subject
   const air = new T.Scene(), motes = makeDust({ box: [.62, .95, .55], count: 70, size: .0019, color: '#ffdca0', intensity: 2.2, drift: [.05, .03, .06], seed: 5 }), motes2 = makeDust({ box: [2.4, 3.2, 2.4], count: 60, size: .007, color: '#ffdca0', intensity: 1.6, drift: [.05, .03, .06], seed: 8 }); air.add(motes, motes2);
   const U = car.userData, halo = U.guards.halo; let post = null;
@@ -96,12 +97,12 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
   // on-board broadcast camera on top of the air box: dark pod, one black glass lens, one red light
   const pod = new T.Group(); car.add(pod); { const Y = 1.03, body = new T.MeshPhysicalMaterial({ color: '#23262e', roughness: .42, metalness: .35, clearcoat: .7, clearcoatRoughness: .2 }), dark = new T.MeshStandardMaterial({ color: '#0d0e12', roughness: .5, metalness: .5 }), steel = new T.MeshStandardMaterial({ color: '#8d929c', roughness: .28, metalness: 1 }), add = (g, m, x, y, z, rx = 0, rz = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.rotation.set(rx, 0, rz); o.castShadow = o.receiveShadow = true; pod.add(o); return o; };
     add(loft([{ z: -.265, y: Y, w: .050, h: .044, n: 3.2 }, { z: -.285, y: Y, w: .056, h: .050, n: 3.2 }, { z: -.36, y: Y - .002, w: .057, h: .050, n: 3 }, { z: -.46, y: Y - .012, w: .036, h: .034 }, { z: -.52, y: Y - .02, w: .008, h: .01 }], { seg: 48, steps: 30 }), body, 0, 0, 0);
-    add(loft([{ z: -.31, y: .985, w: .112, h: .026, n: 3 }, { z: -.41, y: .985, w: .104, h: .022, n: 3 }], { seg: 32, steps: 6 }), body, 0, 0, 0);
+    add(loft([{ z: -.31, y: .985, w: .112, h: .026, n: 3 }, { z: -.41, y: .985, w: .104, h: .022, n: 3 }], { seg: 120, steps: 10 }), body, 0, 0, 0);
     for (const x of [-.036, .036]) for (const y of [-.031, .031]) add(new T.CylinderGeometry(.0034, .0034, .004, 14), steel, x, Y + y, -.263, Math.PI / 2);
     const L = [[.0285, 0], [.034, 0], [.034, .030], [.0325, .034], [.0315, .034], [.0265, .012], [.0265, 0]].map(q => new T.Vector2(...q)); add(new T.LatheGeometry(L, 64), dark, 0, Y, -.266, Math.PI / 2); for (const z of [.008, .015, .022]) add(new T.TorusGeometry(.0343, .0009, 8, 64), dark, 0, Y, -.266 + z);
     const glass = new T.MeshPhysicalMaterial({ color: '#05060a', roughness: .03, metalness: .2, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.5 }); glass.onBeforeCompile = q => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvO = position;'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vO;').replace('#include <opaque_fragment>', `float r = length(vO.xz) / .0265, a = atan(vO.z, vO.x); outgoingLight *= .55; float iris = smoothstep(.40, .44, r); outgoingLight += vec3(.035, .05, .10) * iris * (1. - smoothstep(.60, .98, r)); outgoingLight *= mix(.35, 1., iris); outgoingLight += vec3(.25, .12, .55) * .55 * exp(-pow((r - .70) / .07, 2.)) * smoothstep(.2, 1., cos(a - 2.2)); outgoingLight += vec3(.05, .42, .40) * .5 * exp(-pow((r - .52) / .05, 2.)) * smoothstep(.3, 1., cos(a + 1.0));\n#include <opaque_fragment>`); };
     const gl = add(new T.SphereGeometry(.036, 48, 20, 0, Math.PI * 2, 0, .82), glass, 0, Y, -.2805, Math.PI / 2); gl.castShadow = false;
-    const tally = add(new T.SphereGeometry(.0062, 20, 14), new T.MeshBasicMaterial({ color: new T.Color('#ff0606').multiplyScalar(2.4) }), .040, Y + .040, -.262); tally.castShadow = false; pod.userData = { tally, Y }; }
+    const tally = add(new T.SphereGeometry(.0062, 20, 14), new T.MeshBasicMaterial({ color: new T.Color(1.7, .0, .015) }), .040, Y + .040, -.262); tally.castShadow = false; pod.userData = { tally, Y }; }
 
   // sight fans at eye height: a glowing fan from one eye with the shadow the bar throws in it
   const fans = {}; for (const [k, e, col] of [['L', DIM.eyeL, BLUE], ['R', DIM.eyeR, RED]]) {
@@ -114,7 +115,7 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
 
   // ------------------------------------------------------------------ render targets and lenses
   const RT = (s = 1, o = {}) => new T.WebGLRenderTarget(Math.round(W * s), Math.round(H * s), { type: T.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, ...o });
-  const A = RT(), B = RT(), PA = RT(), PB = RT(), BG = RT(.5);
+  const flat1 = { generateMipmaps: false, minFilter: T.LinearFilter }, A = RT(1, flat1), B = RT(1, flat1), PA = RT(.5), PB = RT(.5), BG = RT(.5);     // the bar alone is out of focus anyway, half size is enough
   const cam = new T.PerspectiveCamera(30, W / H, .03, 420), camL = cam.clone(), camR = cam.clone(), camD = cam.clone(), camF = cam.clone(); camF.near = .05;
   // f, cx, cy in label units (1080 x 1920): focal length and the point the lens axis hits. r = part of the frame to draw.
   const lens = (q, pos, look, f, cx = 540, cy = 960, r = FULL, roll = 0) => { q.position.copy(pos); q.up.set(Math.sin(roll), Math.cos(roll), 0); q.lookAt(look); q.updateMatrixWorld(); const n = q.near, [x, y, a, b] = r; q.projectionMatrix.makePerspective((x - cx) / f * n, (x + a - cx) / f * n, (cy - y) / f * n, (cy - y - b) / f * n, n, q.far); q.projectionMatrixInverse.copy(q.projectionMatrix).invert(); q.userData = { f, cx, cy }; };
@@ -167,13 +168,13 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
       draw(t); R.setRenderTarget(host);
     },
     look(t) {
-      const L = { grade: 'golden', bloom: .5, threshold: 1, vignette: .28, grain: .025, exposure: 1.06 }, ray = ([x, y], strength, color = '#ffcf8c') => ({ ...L, rays: { x, y, strength, color, length: .9 } });
+      const L = { grade: 'golden', bloom: .5, threshold: 1, vignette: .28, grain: .025, exposure: .98 }, ray = ([x, y], strength, color = '#ffcf8c') => ({ ...L, rays: { x, y, strength, color, length: .9 } });
       if (t < c.left) { const k = smooth(seg(t, c.orbit, c.orbit + 1.3)); return ray([lerp(1190, 1120, k), lerp(330, 420, k)], .34); }
-      if (t < c.brain) return ray(sunOn(1500, 540, 566), .16);
-      if (t < c.tv) { const k = easeInOut(seg(t, c.merges - .04, c.merges + .62), 2.6), [x, y] = sunOn(EF, 540, EY); return ray([x, y], .16 + .29 * smooth(seg(t, c.fades, c.ghost))); }
+      if (t < c.brain) return ray(sunOn(1500, 540, 566), .06);
+      if (t < c.tv) { const k = easeInOut(seg(t, c.merges - .04, c.merges + .62), 2.6), [x, y] = sunOn(EF, 540, EY); return ray([x, y], .07 + .13 * smooth(seg(t, c.fades, c.ghost))); }
       if (t < c.so) return ray([1180, 300], .3);
       if (t < c.try) return { ...L, bloom: .45 };
-      return ray(sunOn(1650, 540, FY), .40);
+      return { ...ray(sunOn(1650, 540, FY), .13), exposure: .9 };
     },
     overlay(t, ctx) {
       if (!host) vignette(ctx, .38);
@@ -182,8 +183,8 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
       else if (t < c.left) { label(ctx, 'BARELY NOTICES', 540, 300, { size: 100, color: C.yellow, k: seg(t, w('barely'), w('barely') + .2) }); }
       else if (t < c.brain) { const m = t >= c.right + .14, col = m ? RED : BLUE; frame(ctx, [0, 0, 1080, 800], col); label(ctx, m ? 'RIGHT EYE' : 'LEFT EYE', 540, 236, { size: 138, color: col, k: seg(t, (m ? c.rightW : c.leftW) - .06, (m ? c.rightW : c.leftW) + .14) }); marks(ctx, t, m); }
       else if (t < c.tv) { const k = easeInOut(seg(t, c.merges - .04, c.merges + .62), 2.6); const la = 1 - smooth(seg(k, .02, .4)); label(ctx, 'LEFT', 270, 250, { size: 124, color: BLUE, a: la }); label(ctx, 'RIGHT', 810, 250, { size: 124, color: RED, a: la, maxW: 470 }); const ra = 1 - smooth(seg(k, .55, .97)); if (ra > 0) { ctx.save(); ctx.globalAlpha = ra; const q = 540 * k; ctx.lineWidth = 14; ctx.strokeStyle = BLUE; ctx.beginPath(); ctx.moveTo(536 + q - 3, 0); ctx.lineTo(536 + q - 3, 1920); ctx.stroke(); ctx.strokeStyle = RED; ctx.beginPath(); ctx.moveTo(544 - q + 3, 0); ctx.lineTo(544 - q + 3, 1920); ctx.stroke(); ctx.restore(); } label(ctx, 'BOTH EYES', 540, 250, { size: 140, k: seg(t, c.two - .08, c.two + .12), a: 1 - seg(t, c.ghost - .12, c.ghost) }); label(ctx, 'GHOST', 540, 250, { size: 180, k: seg(t, c.ghost, c.ghost + .2), a: .62 }); }
-      else if (t < c.so) { label(ctx, '1 LENS', 540, 1230, { size: 170, k: seg(t, c.one - .02, c.one + .18) }); }
-      else if (t < c.try) { const k = easeInOut(seg(t, c.so + .02, c.so + .5), 2.6), mid = lerp(1080, 540, k); recFrame(ctx, t, { x: 36, y: 180, w: mid - 72, h: 1180 }); if (k > .02) { ctx.fillStyle = '#fff'; ctx.fillRect(mid - 5, 0, 10, 1920); } label(ctx, '1 LENS', mid / 2, 1290, { size: 116, maxW: 470 }); label(ctx, '2 EYES', mid + 270, 1290, { size: 116, k: seg(t, c.he - .5, c.he - .3), maxW: 470 }); }
+      else if (t < c.so) { label(ctx, '1 LENS', 540, 352, { size: 150, k: seg(t, c.one - .02, c.one + .18) }); }
+      else if (t < c.try) { const k = easeInOut(seg(t, c.so + .02, c.so + .5), 2.6), mid = lerp(1080, 540, k); recFrame(ctx, t, { x: 36, y: 180, w: mid - 72, h: 1180 }); if (k > .02) { ctx.fillStyle = '#fff'; ctx.fillRect(mid - 5, 0, 10, 1920); } label(ctx, '1 LENS', mid / 2, 352, { size: lerp(150, 108, k), maxW: lerp(900, 430, k) }); label(ctx, '2 EYES', mid + 266, 352, { size: 108, k: seg(t, c.he - .5, c.he - .3), maxW: 430 }); }
       else { label(ctx, 'TRY IT', 540, 280, { size: 190, color: C.yellow, k: seg(t, c.try + .04, c.try + .24), a: 1 - seg(t, c.look - .16, c.look - .04) }); label(ctx, 'LOOK PAST IT', 540, 280, { size: 128, k: seg(t, c.look - .02, c.look + .18), a: 1 - seg(t, c.end - .42, c.end - .24) }); }
     },
   };
@@ -197,7 +198,7 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
         diagram(t, m, bot); show({ hoop: .16, fanL: m < .5, fanR: m >= .5, top: 1 }); shoot(B, camD, bot); put(over, { far: B.texture, near: PB.texture, fb: 0, nb: 0, na: 0 }, bot);
       } else if (t < c.tv) {                                                                // 5: both eyes, slide together, then the bar fades to a ghost
         const k = easeInOut(seg(t, c.merges - .04, c.merges + .62), 2.6), off = 270 * (1 - k); eyeCam(camL, DIM.eyeL.x); eyeCam(camR, DIM.eyeR.x); eyeShot(camL, A, PA, FULL); eyeShot(camR, B, PB, FULL, {}, false);
-        const g = lerp(1, .3, smooth(seg(t, c.fades, c.ghost + .12))); put(two, { L: A.texture, Rr: B.texture, PL: PA.texture, PR: PB.texture, wl: new T.Vector2(0, lerp(540, 1080, k)), wr: new T.Vector2(lerp(540, 0, k), 1080), ol: -off, or: off, ft: 150 * Math.min(1, k * 6) * (1 - seg(k, .9, 1)), bar: g, bb: lerp(1.5, 7, smooth(seg(t, c.fades, c.ghost))) });
+        const g = lerp(1, .38, smooth(seg(t, c.fades, c.ghost + .12))); put(two, { L: A.texture, Rr: B.texture, PL: PA.texture, PR: PB.texture, wl: new T.Vector2(0, lerp(540, 1080, k)), wr: new T.Vector2(lerp(540, 0, k), 1080), ol: -off, or: off, ft: 150 * Math.min(1, k * 6) * (1 - seg(k, .9, 1)), bar: g, bb: lerp(1.5, 7, smooth(seg(t, c.fades, c.ghost))) });
       } else if (t < c.so) {                                                                // 6a: the camera pod and its single lens
         const k = easeInOut(seg(t, c.tv, c.so), 1.6), z = easeIn(seg(t, c.so - .45, c.so), 2.4); const zz = lerp(lerp(.62, .10, k), -.225, z); lens(cam, V(lerp(.15, .0, k) * (1 - z), lerp(1.17, 1.045, k) * (1 - z) + 1.03 * z, zz), V(0, lerp(1.0, 1.03, k), -.30), 2300, 540, 800); show({ car: 0 }); shoot(BG, cam); show({ sky: 0, track: 0, pod: 1 }); shoot(A, cam); put(over, { far: BG.texture, near: A.texture, fb: 24, nb: 0, na: 1 });
       } else if (t < c.try) {                                                               // 6b: one lens against two eyes
@@ -208,8 +209,8 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
         const far = smooth(seg(t, c.look - .02, c.look + .42)) * (1 - easeInOut(seg(t, c.end - .42, c.end - .06), 2)), up = back(seg(t, c.try + .06, c.try + .5), 1.5), near = easeInOut(seg(t, c.close - .22, c.close + .28), 2.4); const D = lerp(.46, FD, near);
         lens(cam, V(0, eyeH, 0), V(0, eyeH, FAR), 1650, 540, 860); show({ car: 0, rival: 1 }); rival.position.z = 24; shoot(BG, cam, FULL, false, true); rival.position.z = 36;
         hand.scale.set(FS, FSY, FS); hand.rotation.set(0, Math.PI, 0); hand.position.set(0, eyeH + (FY - TIP) / 1650 * D - .0904 * FSY - .34 * (1 - up), D); show({ sky: 0, track: 0, car: 0, hand: 1 });
-        for (const [q, x, tg] of [[camL, DIM.eyeL.x, PA], [camR, DIM.eyeR.x, PB]]) { const e = x * far; lens(q, V(e, eyeH, 0), V(e, eyeH, FAR), 1650, 540, 860); shoot(tg, q); }
-        put(two, { L: BG.texture, Rr: BG.texture, PL: PA.texture, PR: PB.texture, wl: new T.Vector2(0, 1080), wr: new T.Vector2(0, 1080), ol: 0, or: 0, bar: lerp(1, .78, far), bb: 9 * far, fl: 20 * (1 - far) }); dust(t, cam, .8, true);
+        for (const [q, x, tg] of [[camL, DIM.eyeL.x, A], [camR, DIM.eyeR.x, B]]) { const e = x * far; lens(q, V(e, eyeH, 0), V(e, eyeH, FAR), 1650, 540, 860); shoot(tg, q); }
+        put(two, { L: BG.texture, Rr: BG.texture, PL: A.texture, PR: B.texture, wl: new T.Vector2(0, 1080), wr: new T.Vector2(0, 1080), ol: 0, or: 0, bar: lerp(1, .96, far), bb: 6 * far, fl: 20 * (1 - far) }); dust(t, cam, .8, true);
       }
     }
   // double arrow from the visor to the bar
@@ -221,7 +222,7 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
     const t0 = m ? c.rightP : c.leftP, k = easeInOut(seg(t, t0, t0 + .5), 2), e0 = m ? DIM.eyeR : DIM.eyeL, s = Math.sign(e0.x);
     ctx.save(); ctx.beginPath(); ctx.rect(0, 812, 1080, 1108); ctx.clip(); ctx.lineCap = ctx.lineJoin = 'round';
     const bar = px(V(0, .775, .595), camD), tag = [bar[0] - s * -150, bar[1] - 4]; for (const [cl, lw] of [[C.ink, 16], ['#fff', 8]]) { ctx.strokeStyle = cl; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(bar[0] + s * 34, bar[1]); ctx.lineTo(tag[0], tag[1]); ctx.stroke(); }
-    if (k > 0) { const a = px(V(e0.x + s * .004, e0.y, e0.z + .10), camD), b = px(V(e0.x + s * .034, e0.y, e0.z + .10 + .58 * k), camD), an = Math.atan2(b[1] - a[1], b[0] - a[0]), h = 44 * Math.min(1, k * 2); for (const [cl, lw] of [[C.ink, 34], ['#fff', 18]]) { ctx.strokeStyle = cl; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(b[0] - h * Math.cos(an - .6), b[1] - h * Math.sin(an - .6)); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0] - h * Math.cos(an + .6), b[1] - h * Math.sin(an + .6)); ctx.stroke(); } }
+    if (k > 0) { const a = px(V(e0.x + s * .004, e0.y, e0.z + .10), camD), b = px(V(e0.x + s * .034, e0.y, e0.z + .10 + .49 * k), camD), an = Math.atan2(b[1] - a[1], b[0] - a[0]), h = 44 * Math.min(1, k * 2); for (const [cl, lw] of [[C.ink, 34], ['#fff', 18]]) { ctx.strokeStyle = cl; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.moveTo(b[0] - h * Math.cos(an - .6), b[1] - h * Math.sin(an - .6)); ctx.lineTo(b[0], b[1]); ctx.lineTo(b[0] - h * Math.cos(an + .6), b[1] - h * Math.sin(an + .6)); ctx.stroke(); } }
     for (const [e, col, on] of [[DIM.eyeL, BLUE, !m], [DIM.eyeR, RED, m]]) { const [x, y] = px(e, camD), r = on ? 34 : 28, dot = (q, f, dy = 0) => { ctx.beginPath(); ctx.arc(x, y + dy, q, 0, 7); ctx.fillStyle = f; ctx.fill(); }; ctx.globalAlpha = on ? 1 : .6; dot(r + 7, C.ink); dot(r, on ? '#fff' : '#9a9aa2'); dot(r * .62, on ? col : '#5b5b63', -r * .22); dot(r * .30, '#0a0b10', -r * .32); }
     ctx.restore(); pill(ctx, 'BAR', tag[0] + s * 62, tag[1], { size: 46 });
   }

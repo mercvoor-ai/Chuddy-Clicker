@@ -44,8 +44,9 @@ def encode(src, wav, dst, frames, vf=None, copy=False, crf=18, small=False):
     x264 = ['-c:v', 'libx264', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-preset', 'veryfast' if small else 'medium', '-r', 30, '-g', 60, *TAGS]; f = ['-vf', vf] if vf else []
     if copy: run([*base, *a, '-c:v', 'copy', *tail, tmp]); how = 'picture copied'
     if not copy or os.path.getsize(tmp) > LIMIT:
-        run([*base, *f, *a, *x264, '-crf', crf, *tail, tmp]); how = f'crf {crf}'
-        if os.path.getsize(tmp) > LIMIT:
+        heavy = not small and os.path.getsize(src) > 4 * LIMIT           # lots of grain: crf would never fit, so save that pass
+        if not heavy: run([*base, *f, *a, *x264, '-crf', crf, *tail, tmp]); how = f'crf {crf}'
+        if heavy or os.path.getsize(tmp) > LIMIT:
             rate = int(LIMIT * .955 * 8 / dur - 200e3); log = dst + '.2pass'; how = f'2 passes at {rate / 1e6:.1f} Mbit/s'
             run(['ffmpeg', '-y', '-v', 'error', '-i', src, *f, '-an', *x264, '-b:v', rate, '-pass', 1, '-passlogfile', log, '-frames:v', frames, '-f', 'null', '-'])
             run([*base, *f, *a, *x264, '-b:v', rate, '-maxrate', int(rate * 1.6), '-bufsize', rate * 2, '-pass', 2, '-passlogfile', log, *tail, tmp])

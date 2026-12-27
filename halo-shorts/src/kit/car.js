@@ -3,6 +3,17 @@
 // Everything static is baked into a few merged meshes (about 14 draw calls a car), because this renders on a CPU.
 import * as T from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import './fast.js';                                                                                  // cheaper shadows and reflections for every material in the page
+const KIT = await import('./textures.js').catch(() => null);                                          // PBR textures; the car still works without them
+
+// Relief textures, projected from the sides in car space (no UVs). A flat grey texture stands in when one is missing.
+const TEX = {}, relief = name => TEX[name] ||= { value: (() => { try { const t = KIT && KIT.maps(name).normalMap; if (t) return t; } catch { } const d = new T.DataTexture(new Uint8Array([128, 128, 255, 128]), 1, 1); d.needsUpdate = true; return d; })() };
+const BOX_V = ['#include <common>\nvarying vec3 vPo, vNo;', '#include <begin_vertex>\nvPo = position; vNo = normal;'];
+const BOX_F = `#include <common>
+varying vec3 vPo, vNo; uniform mat3 normalMatrix; vec3 bT, bB, bN; vec2 bU;
+void box(){ bN = normalize(vNo); vec3 a = abs(bN); if (a.x > a.y && a.x > a.z) { bU = vPo.zy; bT = vec3(0., 0., 1.); bB = vec3(0., 1., 0.); } else if (a.y > a.z) { bU = vPo.xz; bT = vec3(1., 0., 0.); bB = vec3(0., 0., 1.); } else { bU = vPo.xy; bT = vec3(1., 0., 0.); bB = vec3(0., 1., 0.); } }
+vec3 bump(vec4 q, float k){ vec3 n = q.xyz * 2. - 1.; return normalize(normalMatrix * (bT * n.x * k + bB * n.y * k + bN * max(n.z, .25))); }`;
+const boxed = s => { s.vertexShader = s.vertexShader.replace('#include <common>', BOX_V[0]).replace('#include <begin_vertex>', BOX_V[1]); s.fragmentShader = s.fragmentShader.replace('#include <common>', BOX_F); };
 
 export const DIM = {
   helmet: new T.Vector3(0, .765, .02), helmetR: .14,
@@ -63,29 +74,31 @@ const keep = (m, make) => { m.clone = () => { const c = make().copy(m); Object.a
 // Glossy two-colour paint. Stripes are cut in car space, so they stay sharp at any distance. Vertex attribute "ink": 0 = livery, 1 = matt black (inlets), 2 = accent, 3 = base.
 export function paint({ base = '#f2f4f7', accent = '#ff6a00', line = '#ffffff', dark = '#14161b' } = {}) {
   const m = new T.MeshStandardMaterial({ color: '#fff', metalness: .2, roughness: .26 }), u = { uBase: { value: new T.Color(base) }, uAcc: { value: new T.Color(accent) }, uLine: { value: new T.Color(line) }, uDark: { value: new T.Color(dark) } };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+  m.onBeforeCompile = s => { boxed(s); Object.assign(s.uniforms, u, { tFlake: relief('paint') });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float ink; varying vec4 vObj;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = vec4(position, ink);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vObj; uniform vec3 uBase, uAcc, uLine, uDark; float inkM;\nfloat cut(float d){ float w = fwidth(d) + 1e-5; return smoothstep(-w, w, d); }')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vObj; uniform vec3 uBase, uAcc, uLine, uDark; uniform sampler2D tFlake; float inkM, flake;\nfloat cut(float d){ float w = fwidth(d) + 1e-5; return smoothstep(-w, w, d); }')
       .replace('#include <color_fragment>', `#include <color_fragment>
         float k = -.62 - vObj.z - (vObj.y - .55) * 1.1; vec3 col = mix(uBase, uLine, cut(k + .05)); col = mix(col, uAcc, cut(k));
         float nose = vObj.z - 1.98 - abs(vObj.x) * 1.6; col = mix(col, uLine, cut(nose + .035)); col = mix(col, uAcc, cut(nose));
-        col = mix(col, uDark, cut(.27 - vObj.y - max(0., vObj.z - 1.2) * .3)); col = vObj.w > 2.5 ? uBase : vObj.w > 1.5 ? uAcc : mix(col, vec3(.006), vObj.w); inkM = step(vObj.w, 1.5) * vObj.w; diffuseColor.rgb *= col;`)
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 1., inkM);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1. - inkM);').replace('#include <opaque_fragment>', SOFT); };
+        col = mix(col, uDark, cut(.27 - vObj.y - max(0., vObj.z - 1.2) * .3)); col = vObj.w > 2.5 ? uBase : vObj.w > 1.5 ? uAcc : mix(col, vec3(.006), vObj.w); inkM = step(vObj.w, 1.5) * vObj.w; diffuseColor.rgb *= col;
+        box(); vec3 fl = texture2D(tFlake, bU * 11.).xyz * 2. - 1.; vec3 fv = normalize(vViewPosition); flake = clamp(dot(fl.xy, vec2(fv.x + .35, fv.y + .55)) * .55, -.03, .22) * (1. - inkM);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 1., inkM);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * (1. - inkM);').replace('#include <opaque_fragment>', SOFT.replace('outgoingLight = lit', 'lit *= 1. + flake; outgoingLight = lit')); };
   m.userData.colors = u; return keep(m, () => paint({ base, accent, line, dark }));
 }
 
 // One material for all small parts: colour, roughness, metalness and glow are stored per vertex.
 const INK = new T.Color('#15171c'), RO = .8, ME = .25;
 const skin = () => { const m = new T.MeshStandardMaterial({ color: INK, vertexColors: true, roughness: RO, metalness: ME });
-  m.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 fin; varying vec3 vFin;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = fin;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vFin;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vFin.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vFin.y;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.z;').replace('#include <opaque_fragment>', SOFT); }; return keep(m, skin); };
+  m.onBeforeCompile = s => { boxed(s); Object.assign(s.uniforms, { tC: relief('carbon'), tR: relief('rubber') }); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 fin; varying vec4 vFin;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFin = fin;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vFin; uniform sampler2D tC, tR;').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * vFin.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metalness * vFin.y;').replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+      if (vFin.w > .5) { box(); if (vFin.w > 1.5) normal = bump(texture2D(tR, bU * 3.4), 1.1); else { vec4 q = texture2D(tC, bU * 10.); normal = bump(q, .8); vec3 cF = normalize(normalMatrix * mix(bT, bB, q.a)), cV = normalize(vViewPosition), cN = normalize(cV - cF * dot(cV, cF)); normal = normalize(mix(normal, cN, .55 * abs(q.a * 2. - 1.))); } }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * vFin.z;').replace('#include <opaque_fragment>', SOFT); }; return keep(m, skin); };
 let SKIN = null; const shared = () => SKIN ||= skin();
 
 export const MAT = {
   carbon: () => new T.MeshStandardMaterial({ color: '#15171c', metalness: .35, roughness: .5 }),
   tyre: () => new T.MeshStandardMaterial({ color: '#17181b', roughness: .88, metalness: 0 }),
   titanium: (c = '#2a2d34') => { const m = new T.MeshStandardMaterial({ color: c, metalness: .7, roughness: .27, envMapIntensity: 1.25 });     // soft bright rim along the tube
-    m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.5); outgoingLight += (diffuseColor.rgb * .9 + .06) * rim * .55;\n#include <opaque_fragment>'); }; return keep(m, () => MAT.titanium(c)); },
+    m.onBeforeCompile = s => { boxed(s); s.uniforms.tT = relief('titanium'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tT;').replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nbox(); if (abs(bT.x) > .5 && (abs(bB.z) > .5 ? abs(vPo.x) > .19 : abs(vPo.x) < .055 && vPo.y < .868)) { bU = bU.yx; vec3 sw = bT; bT = bB; bB = sw; }\nnormal = bump(texture2D(tT, bU * vec2(2.5, 6.)), .42);').replace('#include <opaque_fragment>', 'float rim = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.5); outgoingLight += (diffuseColor.rgb * .9 + .06) * rim * .55;\n#include <opaque_fragment>'); }; return keep(m, () => MAT.titanium(c)); },
   glass: (tint = '#bfe4ff', opacity = .16) => { const m = new T.MeshStandardMaterial({ color: tint, metalness: .1, roughness: .06, transparent: true, opacity, side: T.DoubleSide, forceSinglePass: true, depthWrite: false, envMapIntensity: 1.6 }); m.defines = { ...m.defines, USE_UV: '' };
     m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `
       float fr = pow(1. - abs(dot(normalize(vViewPosition), normal)), 3.), q = vUv.x + vUv.y * .13 - .065, on = smoothstep(.03, .16, vUv.y) * smoothstep(1., .8, vUv.y);
@@ -99,9 +112,9 @@ const mesh = (g, m, cast = true) => { const o = new T.Mesh(g, m); o.castShadow =
 // Collects parts with their colour and finish, then becomes one mesh.
 class Bin {
   constructor() { this.list = []; }
-  add(geo, c = '#888', rough = .5, metal = 0, glow = 0) {
-    const n = geo.attributes.position.count, C = new T.Color(c), col = new Float32Array(n * 3), fin = new Float32Array(n * 3), q = new T.BufferGeometry(); for (let i = 0; i < n; i++) { col.set([C.r / INK.r, C.g / INK.g, C.b / INK.b], i * 3); fin.set([rough / RO, metal / ME, glow], i * 3); }
-    q.setAttribute('position', geo.attributes.position); q.setAttribute('normal', geo.attributes.normal); q.setAttribute('color', new T.BufferAttribute(col, 3)); q.setAttribute('fin', new T.BufferAttribute(fin, 3)); q.setIndex(geo.index ? geo.index : [...Array(n).keys()]); this.list.push(q); return this;
+  add(geo, c = '#888', rough = .5, metal = 0, glow = 0, kind = 0) {                                     // kind: 1 = carbon weave, 2 = rubber
+    const n = geo.attributes.position.count, C = new T.Color(c), col = new Float32Array(n * 3), fin = new Float32Array(n * 4), q = new T.BufferGeometry(); for (let i = 0; i < n; i++) { col.set([C.r / INK.r, C.g / INK.g, C.b / INK.b], i * 3); fin.set([rough / RO, metal / ME, glow, kind], i * 4); }
+    q.setAttribute('position', geo.attributes.position); q.setAttribute('normal', geo.attributes.normal); q.setAttribute('color', new T.BufferAttribute(col, 3)); q.setAttribute('fin', new T.BufferAttribute(fin, 4)); q.setIndex(geo.index ? geo.index : [...Array(n).keys()]); this.list.push(q); return this;
   }
   geo() { return mergeGeometries(this.list); }
   mesh(mat, cast) { return mesh(this.geo(), mat, cast); }
@@ -132,7 +145,7 @@ const lathe = (pts, seg) => new T.LatheGeometry(pts.map(a => new T.Vector2(...a)
 const wheelParts = (front, tyre, rim) => once(`wheel ${front} ${new T.Color(tyre).getHexString()} ${new T.Color(rim).getHexString()}`, () => {
   const R = DIM.wheelR, h = (front ? DIM.frontW : DIM.rearW) / 2, Q = new T.Matrix4().makeRotationZ(PI / 2), ty = new Bin(), rm = new Bin(), sp = new Bin(), hot = [], put = (b, geo, ...f) => b.add(geo.applyMatrix4(Q), ...f);
   const side = s => [[.222, s * (h - .034)], [.262, s * (h - .003)], [.30, s * (h + .004)], [.334, s * (h - .010)], [R - .006, s * (h - .042)]];
-  put(ty, lathe(side(-1), 48), '#141518', .72, 0); put(ty, lathe([[R - .006, -h + .042], [R, -h + .075], [R, h - .075], [R - .006, h - .042]], 48), '#232428', .93, 0); put(ty, lathe(side(1).reverse(), 48), '#141518', .72, 0);
+  put(ty, lathe(side(-1), 48), '#17181b', .70, 0, 0, 2); put(ty, lathe([[R - .006, -h + .042], [R, -h + .075], [R, h - .075], [R - .006, h - .042]], 48), '#26272b', .90, 0, 0, 2); put(ty, lathe(side(1).reverse(), 48), '#17181b', .70, 0, 0, 2);
   for (const s of [1, -1]) {
     const turn = geo => geo.rotateY(s * PI / 2), face = (pts, seg, d) => lathe(pts.slice().reverse(), seg).rotateZ(-s * PI / 2).translate(s * (h - d), 0, 0); for (const o of [0, PI]) rm.add(turn(new T.RingGeometry(.274, .300, 22, 1, o + .33, PI - .66)).translate(s * (h + .0066), 0, 0), tyre, .6, 0);
     const dish = [[.012, .010], [.05, .010], [.075, -.006], [.2, -.022], [.214, -.012]]; rm.add(face(dish, 32, .035), '#0c0d10', .6, .4); sp.add(face(dish, 32, .035), new T.Color(rim).multiplyScalar(.6), .45, .5);
@@ -154,14 +167,14 @@ export function makeWheel({ front = true, tyre = '#ffd32a', rim = '#3a3e47' } = 
 
 // ---- the three protection devices, in car space. Each is a Group you can also use on its own ----
 const HOOP = s => [[0, .888, .5], [s * .075, .891, .485], [s * .165, .897, .39], [s * .235, .903, .22], [s * .272, .905, 0], [s * .276, .895, -.18], [s * .268, .86, -.33], [s * .256, .79, -.44], [s * .247, .70, -.505], [s * .245, .60, -.55]];
-export function makeHalo({ color = '#2a2d34' } = {}) {
+export function makeHalo({ color = '#8f9196' } = {}) {
   const g = new T.Group(), m = MAT.titanium(color), path = [...HOOP(1).reverse(), ...HOOP(-1).slice(1)], P = []; g.userData.mat = m;
   const foot = u => Math.max(0, 1 - Math.min(u, 1 - u) / .075), eo = x => x * x * (3 - 2 * x);
   P.push(sweep(path, u => { const f = eo(foot(u)), c = Math.exp(-(((u - .5) / .05) ** 2)); return [.0285 + .013 * f + .002 * c, .0262 + .022 * f + .001 * c]; }, { seg: 18, steps: 110, n: 2.15 }));
-  P.push(sweep(path.slice(4, -4), u => { const e = eo(Math.min(1, Math.min(u, 1 - u) / .12)); return [.0355 * e + .004, .0052 * e + .001, .0215]; }, { seg: 10, steps: 70, n: 2.4 }));            // thin fairing lip on top
-  const post = mesh(sweep([[0, .585, .70], [0, .62, .685], [0, .70, .632], [0, .775, .588], [0, .835, .55], [0, .872, .522], [0, .888, .503]], u => { const b = Math.max(0, 1 - u / .16) ** 2, t = Math.max(0, (u - .74) / .26) ** 2; return [.0118 + .016 * b + .040 * t, .027 + .030 * b - .006 * t]; }, { seg: 18, steps: 30, n: 2.1 }), m);
+  const lip = new Bin().add(sweep(path.slice(4, -4), u => { const e = eo(Math.min(1, Math.min(u, 1 - u) / .12)); return [.0355 * e + .004, .0052 * e + .001, .0215]; }, { seg: 10, steps: 60, n: 2.4 }), '#3b3e45', .34, .7, 0, 1).mesh(skin(), false);            // thin carbon fairing on top
+  const post = mesh(sweep([[0, .585, .70], [0, .62, .685], [0, .70, .632], [0, .775, .588], [0, .835, .55], [0, .872, .522], [0, .892, .498]], u => { const b = Math.max(0, 1 - u / .16) ** 2, t = Math.max(0, (u - .74) / .26) ** 2; return [.0118 + .016 * b + .020 * t, .027 + .030 * b - .009 * t]; }, { seg: 18, steps: 30, n: 2.1 }), m);
   for (const s of [1, -1]) { P.push(loft([{ z: -.44, x: s * .246, y: .655, w: .012, h: .02 }, { z: -.475, x: s * .246, y: .65, w: .042, h: .05 }, { z: -.56, x: s * .243, y: .635, w: .05, h: .055 }, { z: -.68, x: s * .23, y: .60, w: .03, h: .03 }], { seg: 16, steps: 14 })); for (const z of [-.50, -.565]) P.push(new T.CylinderGeometry(.009, .009, .01, 6).rotateZ(PI / 2).translate(s * .295, .652, z)); }
-  g.add(mesh(plain(P), m), post); g.userData.post = post; return g;
+  g.add(mesh(plain(P), m), post, lip); g.userData.post = post; return g;
 }
 // Curved sheet between a lower and an upper edge. bow(k, v) pushes it outwards.
 function sheet(lo, hi, bulge, N = 44, M = 12) {
@@ -218,7 +231,7 @@ export function makeDriver({ base = '#ffd32a', stripe = '#e4002b', visor = '#111
   const v = mesh(geo(40, 12, (u, t) => { const U = -Math.cos(u * PI), H = visH(U); return shell(U * VIS.a, visC(U) + (t * 2 - 1) * H, .0022 + .0022 * Math.sin(PI * t)); }), visorPaint(visor, stripe), false); head.add(h, v); g.add(head); g.userData.visor = v; g.userData.head = head;
   const body = mesh(once('driver ' + new T.Color(stripe).getHexString(), () => { const B = new Bin(), suit = '#2a3040', rub = '#0f1115', glove = stripe;
   B.add(sweep([[.235, .50, -.02], [.19, .562, -.035], [.09, .592, -.05], [0, .60, -.055], [-.09, .592, -.05], [-.19, .562, -.035], [-.235, .50, -.02]], u => [.085, .055], { seg: 14, steps: 26 }), suit, .85); B.add(loft([{ z: .10, y: .47, w: .15, h: .09 }, { z: 0, y: .50, w: .19, h: .10 }, { z: -.12, y: .50, w: .19, h: .10 }], { seg: 18, steps: 6 }), suit, .85); B.add(new T.CylinderGeometry(.078, .10, .12, 16, 1, true).translate(0, .635, 0), '#14161c', .9);
-  B.add(sweep([[.085, .60, .085], [.128, .622, .03], [.142, .648, -.05], [.105, .678, -.135], [0, .69, -.17], [-.105, .678, -.135], [-.142, .648, -.05], [-.128, .622, .03], [-.085, .60, .085]], u => [.017, .024 + .012 * Math.sin(PI * u)], { seg: 10, steps: 34, n: 3 }), rub, .35, .4);                      // HANS collar
+  B.add(sweep([[.085, .60, .085], [.128, .622, .03], [.142, .648, -.05], [.105, .678, -.135], [0, .69, -.17], [-.105, .678, -.135], [-.142, .648, -.05], [-.128, .622, .03], [-.085, .60, .085]], u => [.017, .024 + .012 * Math.sin(PI * u)], { seg: 10, steps: 34, n: 3 }), '#34373d', .34, .7, 0, 1);                      // HANS collar
   for (const s of [1, -1]) {
     B.add(sweep([[s * .098, .69, -.15], [s * .128, .70, -.09], [s * .133, .712, -.035]], u => [.004, .010], { seg: 6, steps: 6 }), '#c9ccd3', .7); B.add(sweep([[s * .092, .655, -.17], [s * .098, .663, -.06], [s * .092, .642, .03], [s * .075, .585, .10], [s * .045, .50, .13]], u => [.024, .0055], { seg: 8, steps: 18, n: 3 }), '#d9dce3', .75);        // tether, shoulder belt
     B.add(sweep([[s * .20, .55, -.02], [s * .215, .515, .09], [s * .205, .515, .22], [s * .165, .545, .33], [s * .138, .578, .385]], u => [.046 - .014 * u, .044 - .012 * u], { seg: 12, steps: 14 }), suit, .85); B.add(sweep([[s * .172, .543, .315], [s * .158, .556, .345]], u => [.036, .034], { seg: 12, steps: 2 }), '#e9ebf0', .8);
@@ -232,7 +245,7 @@ export function makeDriver({ base = '#ffd32a', stripe = '#e4002b', visor = '#111
 
 // All static parts, the same for every car: hull = painted, trim = everything else.
 function carParts() {
-  const B = new Bin(), K = ['#15171c', .48, .35], pad = ['#23262d', .85, 0], hull = [];
+  const B = new Bin(), K = ['#3b3e45', .36, .7, 0, 1], pad = ['#23262d', .85, 0], hull = [];
   const shellPart = (g, inkRows = -1, seg = 0, code = 0) => { const n = g.attributes.position.count, ink = new Float32Array(n).fill(code), steps = seg ? (n - 2 * (seg + 2)) / (seg + 1) - 1 : 0; if (inkRows >= 0) for (let i = 0; i < n; i++) ink[i] = i < (inkRows + 1) * (seg + 1) || (i >= (steps + 1) * (seg + 1) && i < (steps + 1) * (seg + 1) + seg + 2) ? 1 : 0; const q = new T.BufferGeometry(); q.setAttribute('position', g.attributes.position); q.setAttribute('normal', g.attributes.normal); q.setAttribute('ink', new T.BufferAttribute(ink, 1)); q.setIndex(g.index || [...Array(n).keys()]); hull.push(q); };
   const put = (f, geo) => f ? shellPart(geo, -1, 0, f) : B.add(geo, ...K);                                                         // 0 = carbon, 2 = accent, 3 = base
   shellPart(cell());
@@ -241,7 +254,7 @@ function carParts() {
   shellPart(plate(s => { s.moveTo(-.85, .90); s.lineTo(-2.06, .815); s.quadraticCurveTo(-2.16, .80, -2.18, .70); s.lineTo(-2.22, .50); s.lineTo(-1.3, .70); }, .012, 0));                                                          // shark fin
   for (const s of [1, -1]) {
     shellPart(loft([{ z: .28, x: s * .50, y: .505, w: .13, h: .045, n: 3.4 }, { z: .485, x: s * .512, y: .508, w: .166, h: .068, n: 3.6 }, { z: .50, x: s * .513, y: .508, w: .178, h: .079, n: 3.6 }, { z: .45, x: s * .516, y: .503, w: .193, h: .096, n: 3.6 }, { z: .2, x: s * .52, y: .478, w: .218, h: .132, n: 3.2 }, { z: -.25, x: s * .505, y: .44, w: .228, h: .162, n: 3 }, { z: -.7, x: s * .452, y: .395, w: .208, h: .165, n: 2.8 }, { z: -1.15, x: s * .365, y: .34, w: .155, h: .135 }, { z: -1.6, x: s * .27, y: .29, w: .095, h: .085 }, { z: -1.95, x: s * .19, y: .255, w: .05, h: .05 }], { seg: 32, steps: 45 }), 5, 32);   // side pod with a real inlet
-    shellPart(loft([{ z: .607, x: s * .47, y: .716, w: .05, h: .016, n: 2.6 }, { z: .59, x: s * .471, y: .717, w: .078, h: .031, n: 3 }, { z: .535, x: s * .475, y: .718, w: .09, h: .038, n: 3.4 }], { seg: 20, steps: 6 }), -1, 0, 2); B.add(loft([{ z: .5345, x: s * .475, y: .718, w: .081, h: .030, n: 3.6 }, { z: .5325, x: s * .475, y: .718, w: .08, h: .029, n: 3.6 }], { seg: 20, steps: 1 }), '#9fb4c6', .08, 1);       // mirror
+    B.add(loft([{ z: .607, x: s * .47, y: .716, w: .05, h: .016, n: 2.6 }, { z: .59, x: s * .471, y: .717, w: .078, h: .031, n: 3 }, { z: .535, x: s * .475, y: .718, w: .09, h: .038, n: 3.4 }], { seg: 20, steps: 6 }), ...K); B.add(loft([{ z: .5345, x: s * .475, y: .718, w: .081, h: .030, n: 3.6 }, { z: .5325, x: s * .475, y: .718, w: .08, h: .029, n: 3.6 }], { seg: 20, steps: 1 }), '#9fb4c6', .08, 1);       // mirror
     B.add(strut([s * .262, .575, .60], [s * .425, .694, .566], .017, .0055), ...K); B.add(strut([s * .50, .585, .44], [s * .492, .69, .558], .013, .005), ...K);
     for (const [i, x] of [.30, .40, .50].entries()) B.add(plate(q => { q.moveTo(1.02 - .1 * i, .08); q.lineTo(.62 - .1 * i, .08); q.lineTo(.62 - .1 * i, .24); q.quadraticCurveTo(.92 - .1 * i, .25, 1.02 - .1 * i, .08); }, .007, s * x), ...K);         // floor fences
     shellPart(plate(h => { h.moveTo(2.68, .045); h.lineTo(2.19, .045); h.quadraticCurveTo(2.13, .27, 2.20, .315); h.lineTo(2.36, .305); h.quadraticCurveTo(2.60, .22, 2.68, .045); }, .013, s * .943), -1, 0, 3); B.add(loft([{ z: 2.67, x: s * .925, y: .05, w: .012, h: .006 }, { z: 2.5, x: s * .925, y: .05, w: .04, h: .008 }, { z: 2.18, x: s * .92, y: .055, w: .05, h: .010 }], { seg: 10, steps: 6 }), ...K);
@@ -264,7 +277,7 @@ function carParts() {
 
 /* makeCar({ base, accent, line, tyre, helmet:{base,stripe}, guard:'halo'|'shield'|'aeroscreen'|'none', haloColor, number })
    car.userData: wheels {fl,fr,rl,rr}, roll(metres) turns the wheels, steer(rad), blur(0..1) spins the rims out, brakes(0..1) glowing brake discs, setGuard(name), guards {halo,shield,aeroscreen}, driver, light (rain light) */
-export function makeCar({ base = '#f2f4f7', accent = '#ff6a00', line = '#ffffff', tyre = '#ffd32a', helmet = {}, guard = 'halo', haloColor = '#2a2d34', number = null } = {}) {
+export function makeCar({ base = '#f2f4f7', accent = '#ff6a00', line = '#ffffff', tyre = '#ffd32a', helmet = {}, guard = 'halo', haloColor = '#8f9196', number = null } = {}) {
   const car = new T.Group(), P = paint({ base, accent, line }), G = once('car', carParts);
   const body = mesh(G.hull, P), trim = mesh(G.trim, shared()); car.add(body, trim);
   const wheels = {}, pivots = {}; for (const [k, p] of Object.entries(DIM.wheels)) { const v = new T.Group(); v.position.set(...p); const w = makeWheel({ front: k[0] === 'f', tyre }); v.add(w); car.add(v); wheels[k] = w; pivots[k] = v; }
@@ -288,7 +301,7 @@ function numbers(txt, base, accent) {
 }
 
 // Cheap look-alike for crowds of cars (v3's tower): two draw calls, nothing moves. Same options as makeCar.
-export function bakeCar({ base, accent, line, tyre = '#ffd32a', helmet = {}, guard = 'halo', haloColor = '#2a2d34' } = {}) {
+export function bakeCar({ base, accent, line, tyre = '#ffd32a', helmet = {}, guard = 'halo', haloColor = '#8f9196' } = {}) {
   const hs = { base: '#ffd32a', stripe: '#e4002b', ...helmet }, trim = once('bake ' + [tyre, hs.base, hs.stripe, guard, haloColor], () => {
     const c = makeCar({ tyre, helmet: hs, guard, haloColor }), out = [], d = c.userData.driver.userData; c.updateMatrixWorld(true); c.traverse(o => { if (!o.isMesh || o === c.children[0] || o.material.transparent) return; for (let p = o; p; p = p.parent) if (!p.visible) return; let g = o.geometry;
       if (!g.attributes.fin) { const q = g; g = new Bin().add(o === d.visor ? q.clone() : q, o === d.visor ? '#1c2f66' : o.material.vertexColors ? '#fff' : o.parent === d.head ? hs.base : o === c.userData.light ? '#ff1a1a' : o.material.color, o === d.visor ? .08 : .3, o === d.visor ? .9 : o.parent === d.head ? .05 : .6, o === c.userData.light ? 3 : 0).geo(); if (o.parent === d.head && o !== d.visor) { const p = g.attributes.position, col = g.attributes.color, s = new T.Color(hs.stripe); for (let i = 0; i < p.count; i++) if (p.getY(i) < HC.y - .055 || Math.abs(p.getX(i)) < .03 && p.getY(i) > HC.y + .05) col.setXYZ(i, s.r / INK.r, s.g / INK.g, s.b / INK.b); } }

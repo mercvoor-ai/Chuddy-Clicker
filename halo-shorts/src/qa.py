@@ -94,7 +94,7 @@ def main(vid):
     mids = {min(len(small) - 1, int(round((q['start'] + min(q['end'], q['start'] + .9)) / 2 * 30))): q for q in caps}
     for i, (a, b) in enumerate(zip(frames(clean, W, H), frames(cap, W, H))):
         diff = np.abs(a.astype(int) - b) > 45; on = diff.sum() > 60; t = i / 30; should = any(q['start'] + .02 <= t < q['end'] - .02 for q in caps); near = any(q['start'] - .05 <= t < q['end'] + .05 for q in caps)
-        if on: ys, xs = np.where(diff); box = [min(box[0], xs.min()), min(box[1], ys.min()), max(box[2], xs.max()), max(box[3], ys.max())]
+        if on: solid = diff & (diff.sum(1, keepdims=True) >= 4) & (diff.sum(0, keepdims=True) >= 3); ys, xs = np.where(solid if solid.any() else diff); box = [min(box[0], xs.min()), min(box[1], ys.min()), max(box[2], xs.max()), max(box[3], ys.max())]
         if on and not near: extra.append(round(t, 2))
         if should and not on: missing.append(round(t, 2))
     x0, y0, x1, y1 = [int(v * 2) for v in box]; say(x0 >= 60 and x1 <= 1020 and y0 >= 1410 and y1 <= 1550, 'caption area', f'x {x0} to {x1}, y {y0} to {y1}', 'x 60-1020, y 1410-1550')
