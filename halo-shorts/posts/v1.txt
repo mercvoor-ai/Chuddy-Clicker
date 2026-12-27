@@ -1,0 +1,19 @@
+TITLE: The F1 Shield That Made Vettel Dizzy in One Lap
+BACKUP TITLE 1: F1 Tried Three Ways to Save a Driver's Head
+BACKUP TITLE 2: Shield, Aeroscreen or Halo? F1 Had to Pick One
+
+DESCRIPTION:
+F1 tested three ways to protect a driver's head before the halo became compulsory in 2018. Vettel ran the shield for one lap at Silverstone and felt dizzy. The aeroscreen struggled in the FIA's tests, but IndyCar has used a version of it since 2020. The halo weighs about 7 kg and has to hold about 12 tonnes.
+
+Sources:
+https://www.formula1.com/en/latest/article/vettel-tests-shield-frontal-protection-system-at-silverstone.2bK4Jaeh6s62esc6oOygee
+https://www.autosport.com/f1/news/124729/aeroscreen-struggled-in-fia-tests
+https://www.planetf1.com/features/aeroscreen-life-saving-indycar-technology-rejected-formula-1
+https://zephr.autocar.co.uk/car-news/motorsport-news/formula-1-halo-devices-grosjean-crash-proves-theyre-here-stay
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #F1Halo #IndyCar
+
+PINNED COMMENT: If you had to race tomorrow, would you take the shield, the aeroscreen or the halo?

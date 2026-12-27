@@ -1,0 +1,19 @@
+TITLE: Three F1 Crashes Where the Halo Took the Hit
+BACKUP TITLE 1: Leclerc, Grosjean, Hamilton and the Same F1 Bar
+BACKUP TITLE 2: Which of These F1 Crashes Scares You Most?
+
+DESCRIPTION:
+Spa 2018: Alonso's wheel hit the halo on Leclerc's car. Bahrain 2020: Grosjean went through a steel barrier at 192 km/h and climbed out 27 seconds later with burned hands. Monza 2021: Verstappen's car landed on Hamilton's, and Hamilton said the halo saved his neck. All three drivers went home.
+
+Sources:
+https://www.autosport.com/f1/news/140545/halo-saved-leclerc-from-visor-strike-in-spa-crash
+https://api.fia.com/news/fia-concludes-investigation-romain-grosjeans-accident-2020-bahrain-formula-1-grand-prix-and
+https://www.formula1.com/en/latest/article/hamilton-says-halo-saved-my-neck-in-monza-and-gives-his-take-on-verstappens.74O5rEkGP4cCj0E9A3ak76
+https://zephr.autocar.co.uk/car-news/motorsport-news/formula-1-halo-devices-grosjean-crash-proves-theyre-here-stay
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #F1Halo #Motorsport
+
+PINNED COMMENT: Which crash would you least want to be in: Spa, Bahrain or Monza?

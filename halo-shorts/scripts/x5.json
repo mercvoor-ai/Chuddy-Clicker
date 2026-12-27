@@ -1,0 +1,172 @@
+{
+  "id": "x5",
+  "title": "F1 Car vs Superbike vs Fighter Jet",
+  "format": "three-lane race with a real-time clock, results read out third, second, first",
+  "template": "DRAFT: versus + countdown reveal. All three rivals labelled in frame 0, a running clock and a 400 m progress strip hold the viewer until the line, winner named last.",
+  "voice": "An F1 car raced a fighter jet. It happened in Istanbul in twenty eighteen, with a superbike in the next lane and four hundred metres to settle it. The jet came third, then took off. The F1 car missed the win by four hundredths of a second. The bike took nine point four three. Who would you have backed?",
+  "facts": [
+    {
+      "claim": "The race happened in September 2018 on a runway of the new Istanbul airport, during Teknofest",
+      "url": "https://www.dailysabah.com/technology/2018/09/20/motorcyclist-kenan-sofuoglu-beats-solo-turk-jet-in-teknofest-race",
+      "also": [
+        "https://reuters.screenocean.com/record/1357122/media_id/1143326"
+      ]
+    },
+    {
+      "claim": "Distance 400 metres; superbike first, F1 car second, F-16 third",
+      "url": "https://www.euronews.com/2018/09/21/guess-who-won-a-400m-race-between-a-superbike-an-f1-car-and-an-f16-jet",
+      "also": [
+        "https://www.rideapart.com/news/267069/drag-race-supercars-plane-motorcycle/"
+      ]
+    },
+    {
+      "claim": "The Kawasaki H2R won in 9.43 s, 0.04 s ahead of the F1 car",
+      "url": "https://www.dailysabah.com/technology/2018/09/20/motorcyclist-kenan-sofuoglu-beats-solo-turk-jet-in-teknofest-race",
+      "also": [
+        "https://www.autoevolution.com/news/kawasaki-ninja-h2rbeats-f-16-fighter-jet-and-tesla-model-s-in-airport-drag-race-128780.html"
+      ]
+    },
+    {
+      "claim": "The jets took off beside the racers",
+      "url": "https://www.ladbible.com/news/sport-super-car-super-bike-f1-car-and-private-jet-go-head-to-head-20180921"
+    }
+  ],
+  "look": {
+    "place": "a huge new airport runway at dawn, half-finished terminal and cranes on the horizon",
+    "palette": "cold blue sky and pale concrete; superbike lime, F1 car orange, fighter jet steel with a cyan label",
+    "camera": "low side-on tracking shot moving with the racers, three stacked lanes, long lens",
+    "draw": "superbike with tucked rider and a generic fighter jet from the side need drawing as flat shapes; F1 car = side cut-out"
+  },
+  "storyboard": [
+    {
+      "word": "An",
+      "nth": 1,
+      "see": "Three stacked lanes, all pointing right on the start line: superbike on top, F1 car biggest in the middle, fighter jet at the bottom with heat haze. A 400 m strip with three dots runs along the top.",
+      "labels": [
+        "SUPERBIKE",
+        "F1 CAR",
+        "FIGHTER JET"
+      ],
+      "motion": "engines shake, rear tyres smoke, slow push in",
+      "transition": "start lights go green, hard launch"
+    },
+    {
+      "word": "happened",
+      "nth": 1,
+      "see": "All three launch. A big clock starts at 0.00 and runs in real time for 9.43 s.",
+      "labels": [
+        "ISTANBUL 2018"
+      ],
+      "motion": "side tracking, runway lights streak, F1 car leads by a nose",
+      "transition": "whip along the lanes"
+    },
+    {
+      "word": "superbike",
+      "nth": 1,
+      "see": "Bike lane swells to two thirds of the frame. Front wheel skims the ground, rider flat on the tank.",
+      "labels": [
+        "SUPERBIKE"
+      ],
+      "motion": "bike creeps level with the F1 car",
+      "transition": "pull back up"
+    },
+    {
+      "word": "metres",
+      "nth": 1,
+      "see": "High view from above: three racers, painted distance boards 100, 200, 300 rushing past.",
+      "labels": [
+        "400 METRES"
+      ],
+      "motion": "dots race along the strip",
+      "transition": "drop back to side view"
+    },
+    {
+      "word": "jet",
+      "nth": 2,
+      "see": "Jet lane: flame grows, it is a length behind. On \"took\" the nose lifts and it climbs out of the top of the frame, its shadow sweeping over the other two.",
+      "labels": [
+        "3RD"
+      ],
+      "motion": "jet rises, camera stays low",
+      "transition": "shadow wipe"
+    },
+    {
+      "word": "missed",
+      "nth": 1,
+      "see": "Finish line. Picture freezes as a black and white photo-finish strip: bike tyre on the line, F1 nose a hand behind.",
+      "labels": [
+        "0.04 SECONDS"
+      ],
+      "motion": "freeze, then very slow slide of the strip",
+      "transition": "flash and colour returns"
+    },
+    {
+      "word": "bike",
+      "nth": 1,
+      "see": "Bike bursts through, clock stops.",
+      "labels": [
+        "9.43",
+        "1ST"
+      ],
+      "motion": "rider sits up, F1 car beside him",
+      "transition": "fast rewind to the start line"
+    },
+    {
+      "word": "Who",
+      "nth": 1,
+      "see": "All three back on the line, engines shaking, clock at 0.00.",
+      "labels": [
+        "WHO WINS?"
+      ],
+      "motion": "same slow push as frame 0",
+      "transition": "ends exactly on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "engine",
+      "word": "An",
+      "nth": 1,
+      "d": 2.4
+    },
+    {
+      "n": "whoosh_long",
+      "word": "happened",
+      "nth": 1
+    },
+    {
+      "n": "flyby",
+      "word": "superbike",
+      "nth": 1
+    },
+    {
+      "n": "tick",
+      "word": "metres",
+      "nth": 1
+    },
+    {
+      "n": "sub",
+      "word": "took",
+      "nth": 1
+    },
+    {
+      "n": "camera",
+      "word": "missed",
+      "nth": 1
+    },
+    {
+      "n": "ding",
+      "word": "nine",
+      "nth": 1
+    },
+    {
+      "n": "rewind",
+      "word": "Who",
+      "nth": 1
+    }
+  ],
+  "bed": "tense start-line pulse that opens up at the finish",
+  "loop": "The race rewinds to the start line, clock at 0.00, all three labels back, so \"An F1 car raced a fighter jet\" plays over the same picture.",
+  "comment": "Superbike, F1 car or fighter jet: who did you have winning before the line?",
+  "words": 59
+}

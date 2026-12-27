@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Archivo Black"; src: url(/assets/fonts/ArchivoBlack.ttf); }
+  @font-face { font-family: "Cap Sans"; src: url(/assets/fonts/CapSans.ttf); }
+  @font-face { font-family: "Noodle Hand"; src: url(/assets/fonts/NoodleHand.ttf); }
+  body { margin: 0; background: #000 }
+</style>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Deterministic film host. window.frame(i) draws frame i and returns it as a base64 JPEG.
+import * as T from 'three';
+import { rng } from '/src/kit/ui.js';
+const q = new URLSearchParams(location.search), id = q.get('v'), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2, FPS = 30;
+const gs = +(q.get('gs') || 1), GW = Math.round(W * gs / 2) * 2, GH = Math.round(H * gs / 2) * 2;   // 3D is drawn at gs x size and scaled up; labels stay full size
+Math.random = rng(1234);                                   // every worker must build the very same scene
+await Promise.all(['Archivo Black', 'Cap Sans', 'Noodle Hand'].map(f => document.fonts.load(`40px "${f}"`)));
+const get = async u => { const r = await fetch(u); return r.ok ? r.json() : null; };
+const meta = await get(`/audio/${id}.words.json`) || { duration: 5, words: [] };
+const gl = document.createElement('canvas'); gl.width = GW; gl.height = GH;
+const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d', { willReadFrequently: true });
+let renderer = null;
+const getRenderer = () => { if (!renderer) { renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true, stencil: false }); renderer.setPixelRatio(1); renderer.setSize(GW, GH, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = T.SRGBColorSpace; } return renderer; };
+const mod = await import(`/src/films/${q.get('film') || id}.js`);
+const film = await mod.default({ T, W: GW, H: GH, S: W / 1080, words: meta.words, duration: meta.duration, getRenderer, preview: W < 700 });
+const SHUTTER = .6;                                        // share of the frame the shutter is open, for motion blur
+window.frame = async i => {
+  const t = i / FPS, n = Math.max(1, Math.round(film.sub ? film.sub(t) : 1));
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.imageSmoothingQuality = 'high';
+  if (film.render) for (let k = 0; k < n; k++) { film.render(n > 1 ? t + ((k + .5) / n - .5) * SHUTTER / FPS : t, getRenderer()); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(gl, 0, 0, W, H); }
+  ctx.globalAlpha = 1; ctx.setTransform(W / 1080, 0, 0, W / 1080, 0, 0); ctx.save(); if (film.overlay) film.overlay(t, ctx, gl); ctx.restore();
+  return out.toDataURL('image/jpeg', .95).split(',')[1];
+};
+window.duration = film.duration || meta.duration; window.fps = FPS; document.body.append(out); window.ready = true;
+</script>

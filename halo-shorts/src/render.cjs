@@ -5,6 +5,7 @@
 //   node src/render.cjs v1 --video [--w 1080] [--from 0 --to 3] [--workers 2] -o out/v1.mp4   (picture only)
 //   --gs 0.72    draw the 3D at 72% size and scale it up (the default for full-size video, twice as fast); labels are always full size
 //   --film name   use src/films/name.js with the words of v1 (for experiments)
+//   --q "samples=0&shadow=pcf"   extra settings for the host page (experiments)
 // At most HALO_SLOTS (default 3) browsers run at once on this machine; the rest wait their turn.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'); const { spawn, execFileSync } = require('child_process');
 const ROOT = path.resolve(__dirname, '..'), a = process.argv.slice(2), id = a[0], opt = (k, d) => { const i = a.indexOf(k); return i < 0 ? d : a[i + 1]; };
@@ -18,7 +19,7 @@ const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURICom
 async function open(port) {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }); const p = await b.newPage(); let err = '';
   p.on('pageerror', e => { err = e.stack || e.message; }); p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver Message|favicon/.test(t) && !(m.type() === 'error' && /404/.test(t))) console.log('[page]', t.slice(0, 1200)); });
-  await p.goto(`http://localhost:${port}/src/film.html?v=${id}&w=${w}&gs=${gs}${film ? '&film=' + film : ''}`); const t0 = Date.now();
+  await p.goto(`http://localhost:${port}/src/${opt('--host', 'film.html')}?v=${id}&w=${w}&gs=${gs}${film ? '&film=' + film : ''}${opt('--q', '') && '&' + opt('--q')}`); const t0 = Date.now();
   while (!(await p.evaluate('!!window.ready'))) { if (err) throw new Error(err); if (Date.now() - t0 > 240000) throw new Error('film did not become ready in 240 s'); await new Promise(r => setTimeout(r, 100)); }
   return { b, p, frame: async i => Buffer.from(await p.evaluate(`window.frame(${i})`), 'base64'), dur: await p.evaluate('window.duration') };
 }

@@ -1,0 +1,165 @@
+{
+  "id": "x8",
+  "title": "F1 Car vs Family Car vs Wedding Cake",
+  "format": "same-speed brake test with something to lose",
+  "template": "DRAFT: promise + stakes. The hook says one of them fails, the cake shows what fails means, the answer comes in two steps.",
+  "voice": "One of these cars stops in time. Both are doing two hundred kilometres an hour, with a wedding cake sixty metres ahead. BMW's F1 car needed fifty-five metres. A family car needs nearly a hundred and fifty. The F1 driver takes up to five G, and you'd feel about one. Which car are you bringing to the wedding?",
+  "facts": [
+    {
+      "claim": "BMW's 2006 F1 car: 55 metres or 2 seconds from 200 km/h to a standstill",
+      "url": "https://www.press.bmwgroup.com/usa/article/attachment/T0021395EN_US/40679",
+      "also": [
+        "https://www.press.bmwgroup.com/canada/article/attachment/T0028837EN/49198"
+      ]
+    },
+    {
+      "claim": "VW Golf 1.5 TSI: 146.5 m from 200 km/h (VW Passat 2.0 TDI in the same test: 154.4 m)",
+      "url": "https://www.auto-swiat.pl/testy/jak-zachowuje-sie-samochod-przy-200-kmh/nwvnny5"
+    },
+    {
+      "claim": "F1 cars brake at around 5G, a road car in an emergency stop at about 1G",
+      "url": "https://www.mercedesamgf1.com/news/formula-one-brake-systems-explained"
+    }
+  ],
+  "look": {
+    "place": "a country garden wedding: two straight lanes across a lawn, white chairs, bunting, marquee",
+    "palette": "cream, grass green, strawberry red; F1 car white and red, family car pale blue",
+    "camera": "drone view from straight above with the lanes running up the frame, then low cake-height close-ups",
+    "draw": "three-tier cake (from above and from the side) with cream splat; family car from above and from the side"
+  },
+  "storyboard": [
+    {
+      "word": "One",
+      "nth": 1,
+      "see": "Drone view: two lanes run up the frame, F1 car left, family car right, level with each other and flying along. Two identical cakes on tables near the top.",
+      "labels": [
+        "F1 CAR",
+        "FAMILY CAR"
+      ],
+      "motion": "grass streaks past, cakes slide closer",
+      "transition": "both cross a white line"
+    },
+    {
+      "word": "two",
+      "nth": 1,
+      "see": "Two speedometers side by side, both needles on 200.",
+      "labels": [
+        "200 KM/H"
+      ],
+      "motion": "needles tremble",
+      "transition": "drop down to cake height"
+    },
+    {
+      "word": "cake",
+      "nth": 1,
+      "see": "Cake close-up from table height, two sets of headlights behind it, the sugar couple on top looking round.",
+      "labels": [
+        "60 METRES"
+      ],
+      "motion": "cherry trembles",
+      "transition": "back to the drone, brakes on"
+    },
+    {
+      "word": "needed",
+      "nth": 1,
+      "see": "F1 car: discs glow, nose dips, a tape measure pulls out behind it. It stops a car length from its cake.",
+      "labels": [
+        "55 METRES"
+      ],
+      "motion": "fast stop, one cherry rolls off",
+      "transition": "slide right to the other lane"
+    },
+    {
+      "word": "family",
+      "nth": 1,
+      "see": "Family car goes straight through its table. Cream hits the lens, the tape keeps running, it stops near the top with wipers on.",
+      "labels": [
+        "147 METRES"
+      ],
+      "motion": "splat, camera chases it up the lane",
+      "transition": "wiper clears the picture"
+    },
+    {
+      "word": "five",
+      "nth": 1,
+      "see": "F1 cockpit from the front: helmet pulled forward, needle on a G gauge jumps to 5.",
+      "labels": [
+        "5 G"
+      ],
+      "motion": "hard lean, small shake",
+      "transition": "split opens below"
+    },
+    {
+      "word": "one",
+      "nth": 2,
+      "see": "Family car dashboard below: sunglasses slide off, needle at 1.",
+      "labels": [
+        "1 G"
+      ],
+      "motion": "gentle lean",
+      "transition": "split closes"
+    },
+    {
+      "word": "Which",
+      "nth": 1,
+      "see": "Both cars parked by the marquee: one with a perfect cake beside it, one wearing it. Then the drone lifts and it all runs backwards.",
+      "labels": [
+        "WHICH ONE?"
+      ],
+      "motion": "rise and rewind",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "engine",
+      "word": "One",
+      "nth": 1,
+      "d": 2.2
+    },
+    {
+      "n": "tick",
+      "word": "hundred",
+      "nth": 1
+    },
+    {
+      "n": "shimmer",
+      "word": "cake",
+      "nth": 1
+    },
+    {
+      "n": "hydraulic",
+      "word": "needed",
+      "nth": 1
+    },
+    {
+      "n": "boing",
+      "word": "fifty-five",
+      "nth": 1
+    },
+    {
+      "n": "splash_down",
+      "word": "family",
+      "nth": 1
+    },
+    {
+      "n": "sub",
+      "word": "five",
+      "nth": 1
+    },
+    {
+      "n": "pop",
+      "word": "one",
+      "nth": 2
+    },
+    {
+      "n": "rewind",
+      "word": "Which",
+      "nth": 1
+    }
+  ],
+  "bed": "polite string waltz that loses its nerve when the brakes go on",
+  "loop": "The drone lifts, both cakes jump back on their tables and the cars run back to speed: frame 0.",
+  "comment": "F1 car or family car: which one do you trust near the cake?",
+  "words": 58
+}

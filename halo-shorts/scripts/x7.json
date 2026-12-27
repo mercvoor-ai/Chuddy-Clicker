@@ -1,0 +1,177 @@
+{
+  "id": "x7",
+  "title": "F1 Pit Stop vs Your Seat Belt",
+  "format": "real-time split-screen race against something everyone does",
+  "template": "DRAFT: real-time challenge. The contest is over before the hook ends, then the replay explains it, then a far bigger contrast, then a rematch.",
+  "voice": "Four tyres against one seat belt. The tyres win. McLaren changed all four on Lando Norris's car in one point eight seconds, in Qatar in twenty twenty-three, and it's still the record. Changing one wheel yourself takes about thirty minutes. McLaren could fit a thousand stops into that. Want a rematch?",
+  "facts": [
+    {
+      "claim": "Fastest F1 pit stop: McLaren, Lando Norris, 1.80 s, Qatar GP, 8 October 2023",
+      "url": "https://www.formula1.com/en/latest/article/watch-mclaren-set-new-f1-pit-stop-record-with-spectacularly-quick-tyre.5ZBn7RJxE9iTVmSGfeeVHm",
+      "also": [
+        "https://guinnessworldrecords.com/world-records/108666-fastest-formula-one-pit-stop"
+      ]
+    },
+    {
+      "claim": "Still the record after 2026: the best stop of 2026 was 1.91 s",
+      "url": "https://racingnews365.com/liam-lawson-involved-in-impressive-f1-season-record-during-qatar-gp",
+      "also": [
+        "https://www.formula1.com/en/results/2026/awards/fastest-pit-stops"
+      ]
+    },
+    {
+      "claim": "Putting on a seat belt takes about two seconds",
+      "url": "https://www.nhtsa.gov/speeches-presentations/click-it-or-ticket-kickoff"
+    },
+    {
+      "claim": "Changing a wheel yourself takes about 30 minutes with the right tools. 1,800 s / 1.8 s = 1,000",
+      "url": "https://www.rac.co.uk/drive/advice/car-maintenance/how-to-change-a-tyre/"
+    }
+  ],
+  "look": {
+    "place": "top half: floodlit pit box at night from straight above; bottom half: front seat of an ordinary car on a rainy grey morning",
+    "palette": "top black, white light and turquoise crew; bottom rain blue and warm skin tones",
+    "camera": "locked overhead on top, close over-the-shoulder on the buckle below",
+    "draw": "tiny crew = helmets and arms from above; hand, belt and buckle as flat shapes"
+  },
+  "storyboard": [
+    {
+      "word": "Four",
+      "nth": 1,
+      "see": "Split screen. Top: F1 car in the box from above, crew on all four wheels, clock 0.00. Bottom: hand holding the belt by the shoulder, clock 0.00. Both clocks start at t = 0 in real time.",
+      "labels": [
+        "4 TYRES",
+        "1 SEAT BELT"
+      ],
+      "motion": "old wheels off by 0.6 s, new on by 1.3 s, belt sliding across",
+      "transition": "both clocks race"
+    },
+    {
+      "word": "belt",
+      "nth": 1,
+      "see": "Car shoots out of the top at exactly 1.80 s. Belt clicks at 2.00 s.",
+      "labels": [
+        "1.80",
+        "2.00"
+      ],
+      "motion": "top clock freezes green, bottom one red",
+      "transition": "top half grows"
+    },
+    {
+      "word": "win",
+      "nth": 1,
+      "see": "Empty pit box, tyre marks, the crew with arms up.",
+      "labels": [
+        "TYRES WIN"
+      ],
+      "motion": "quick push in",
+      "transition": "cut to replay"
+    },
+    {
+      "word": "McLaren",
+      "nth": 1,
+      "see": "Replay five times slower, low front corner view: gun on, old wheel out, new wheel in.",
+      "labels": [
+        "1.8 SECONDS"
+      ],
+      "motion": "slow push past the wheel",
+      "transition": "wheel spins to fill the frame"
+    },
+    {
+      "word": "record",
+      "nth": 1,
+      "see": "Rubber stamp lands over the frozen clock.",
+      "labels": [
+        "STILL THE RECORD"
+      ],
+      "motion": "slam, tiny shake",
+      "transition": "rain wipes the picture"
+    },
+    {
+      "word": "one",
+      "nth": 3,
+      "see": "Roadside in the rain: family car on a jack, one person, one wrench. Clock hand spins to 30.",
+      "labels": [
+        "30 MINUTES"
+      ],
+      "motion": "clouds race past, clock spins",
+      "transition": "clock face becomes a pit box from above"
+    },
+    {
+      "word": "thousand",
+      "nth": 1,
+      "see": "One pit box becomes 10, 100, 1,000 tiny ones filling the frame, every car leaving at once.",
+      "labels": [
+        "1,000 STOPS"
+      ],
+      "motion": "fast zoom out with a counter",
+      "transition": "zoom back into one box"
+    },
+    {
+      "word": "rematch",
+      "nth": 1,
+      "see": "Car back in the box, belt slides back up to the shoulder, both clocks click to 0.00.",
+      "labels": [
+        "REMATCH?"
+      ],
+      "motion": "everything runs backwards",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "drill",
+      "word": "Four",
+      "nth": 1
+    },
+    {
+      "n": "whoosh",
+      "word": "seat",
+      "nth": 1
+    },
+    {
+      "n": "tick",
+      "word": "belt",
+      "nth": 1
+    },
+    {
+      "n": "ding",
+      "word": "win",
+      "nth": 1
+    },
+    {
+      "n": "drill",
+      "word": "changed",
+      "nth": 1
+    },
+    {
+      "n": "stamp",
+      "word": "record",
+      "nth": 1
+    },
+    {
+      "n": "creak",
+      "word": "yourself",
+      "nth": 1
+    },
+    {
+      "n": "riser",
+      "word": "fit",
+      "nth": 1
+    },
+    {
+      "n": "pop",
+      "word": "thousand",
+      "nth": 1
+    },
+    {
+      "n": "rewind",
+      "word": "rematch",
+      "nth": 1
+    }
+  ],
+  "bed": "ticking, playful, quick hi-hats like a stopwatch",
+  "loop": "Everything runs backwards to both clocks at 0.00: the last line asks for a rematch and the first line starts it.",
+  "comment": "Time yourself buckling up. Did you beat 1.8 seconds?",
+  "words": 51
+}

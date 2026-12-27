@@ -11,6 +11,7 @@
 // Deterministic film host. window.frame(i) draws frame i and returns it as a base64 JPEG.
 import * as T from 'three';
 import { rng } from '/src/kit/ui.js';
+import { createPost, resolveLook } from '/src/kit/post.js';
 const q = new URLSearchParams(location.search), id = q.get('v'), W = +(q.get('w') || 1080), H = Math.round(W * 16 / 9 / 2) * 2, FPS = 30;
 const gs = +(q.get('gs') || 1), GW = Math.round(W * gs / 2) * 2, GH = Math.round(H * gs / 2) * 2;   // 3D is drawn at gs x size and scaled up; labels stay full size
 Math.random = rng(1234);                                   // every worker must build the very same scene
@@ -19,15 +20,21 @@ const get = async u => { const r = await fetch(u); return r.ok ? r.json() : null
 const meta = await get(`/audio/${id}.words.json`) || { duration: 5, words: [] };
 const gl = document.createElement('canvas'); gl.width = GW; gl.height = GH;
 const out = document.createElement('canvas'); out.width = W; out.height = H; const ctx = out.getContext('2d', { willReadFrequently: true });
-let renderer = null;
-const getRenderer = () => { if (!renderer) { renderer = new T.WebGLRenderer({ canvas: gl, antialias: true, preserveDrawingBuffer: true, stencil: false }); renderer.setPixelRatio(1); renderer.setSize(GW, GH, false); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = T.SRGBColorSpace; } return renderer; };
+let renderer = null, post = null, L = null, fr = 0, film = null, now = 0;
+const SHADOW = { pcfsoft: T.PCFSoftShadowMap, pcf: T.PCFShadowMap, basic: T.BasicShadowMap, vsm: T.VSMShadowMap };
+// Films draw in linear HDR into the target of post.js; post.finish() puts the finished picture on the canvas.
+const getRenderer = () => { if (!renderer) { renderer = new T.WebGLRenderer({ canvas: gl, antialias: false, depth: false, stencil: false, preserveDrawingBuffer: true }); renderer.setPixelRatio(1); renderer.setSize(GW, GH, false); renderer.shadowMap.enabled = q.get('shadow') !== 'off'; renderer.shadowMap.type = SHADOW[q.get('shadow')] ?? T.PCFSoftShadowMap; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1; renderer.outputColorSpace = T.SRGBColorSpace; post = createPost(renderer, GW, GH, { samples: +(q.get('samples') || 4), sharpen: gs < 1 ? .3 : .15 }); } return renderer; };
+const look = () => resolveLook(film?.look ? film.look(now) : null);
+const develop = () => { if (post) post.finish(look(), fr); };          // for films that copy renderer.domElement in the middle of render()
 const mod = await import(`/src/films/${q.get('film') || id}.js`);
-const film = await mod.default({ T, W: GW, H: GH, S: W / 1080, words: meta.words, duration: meta.duration, getRenderer, preview: W < 700 });
+film = await mod.default({ T, W: GW, H: GH, S: W / 1080, words: meta.words, duration: meta.duration, getRenderer, develop, preview: W < 700 });
+if (post) post.legacy = !film.look;
 const SHUTTER = .6;                                        // share of the frame the shutter is open, for motion blur
 window.frame = async i => {
   const t = i / FPS, n = Math.max(1, Math.round(film.sub ? film.sub(t) : 1));
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.imageSmoothingQuality = 'high';
-  if (film.render) for (let k = 0; k < n; k++) { film.render(n > 1 ? t + ((k + .5) / n - .5) * SHUTTER / FPS : t, getRenderer()); ctx.globalAlpha = 1 / (k + 1); ctx.drawImage(gl, 0, 0, W, H); }
+  now = t; fr = i;
+  if (film.render) { getRenderer(); for (let k = 0; k < n; k++) { post.begin(); film.render(n > 1 ? t + ((k + .5) / n - .5) * SHUTTER / FPS : t, renderer); if (n > 1) post.accumulate(k); } post.finish(look(), i, n > 1); ctx.drawImage(gl, 0, 0, W, H); }
   ctx.globalAlpha = 1; ctx.setTransform(W / 1080, 0, 0, W / 1080, 0, 0); ctx.save(); if (film.overlay) film.overlay(t, ctx, gl); ctx.restore();
   return out.toDataURL('image/jpeg', .95).split(',')[1];
 };

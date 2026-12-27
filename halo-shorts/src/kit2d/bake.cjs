@@ -1,0 +1,19 @@
+#!/usr/bin/env node
+// Bake the 2D sprites from the 3D kit.   node src/kit2d/bake.cjs [names or prefixes, comma separated; default all] [--dir assets/sprites]
+// Uses the same 3-browser limit as src/render.cjs. Writes <name>.webp and merges <dir>/meta/<name>.json into <dir>/sprites.json.
+const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
+const ROOT = path.resolve(__dirname, '../..'), a = process.argv.slice(2), di = a.indexOf('--dir'), DIR = path.resolve(ROOT, di < 0 ? 'assets/sprites' : a[di + 1]), want = (a[0] && !a[0].startsWith('--') ? a[0] : '').split(',').filter(Boolean), MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const SLOTS = +(process.env.HALO_SLOTS || 3), LOCK = path.join(os.tmpdir(), 'halo-slots'); fs.mkdirSync(LOCK, { recursive: true }); fs.mkdirSync(path.join(DIR, 'meta'), { recursive: true });
+const alive = p => { try { process.kill(p, 0); return true; } catch { return false; } };
+async function slot() { for (; ;) { for (let i = 0; i < SLOTS; i++) { const f = path.join(LOCK, 's' + i); try { fs.writeFileSync(f, String(process.pid), { flag: 'wx' }); process.on('exit', () => { try { fs.unlinkSync(f); } catch { } }); return; } catch { try { if (!alive(+fs.readFileSync(f, 'utf8'))) fs.unlinkSync(f); } catch { } } } await new Promise(r => setTimeout(r, 400)); } }
+for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => process.exit(1));
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+(async () => {
+  await slot(); await new Promise(r => srv.listen(0, r)); const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] }), p = await b.newPage(); let err = '';
+  p.on('pageerror', e => { err = e.stack || e.message; }); p.on('console', m => { const t = m.text(); if (!/GPU stall|GL Driver Message|favicon/.test(t) && !(m.type() === 'error' && /404/.test(t))) console.log('[page]', t.slice(0, 1500)); });
+  await p.goto(`http://localhost:${srv.address().port}/src/kit2d/bake.html`); const t0 = Date.now(); while (!(await p.evaluate('!!window.ready'))) { if (err) throw new Error(err); if (Date.now() - t0 > 120000) throw new Error('page not ready'); await new Promise(r => setTimeout(r, 100)); }
+  const jobs = (await p.evaluate('window.jobs')).filter(n => !want.length || want.some(w => n === w || (w.endsWith('*') && n.startsWith(w.slice(0, -1)))));
+  for (const n of jobs) { const t1 = Date.now(), r = await p.evaluate(n => window.bake(n), n); let kb = 0; for (const [f, d] of Object.entries(r.files)) { const buf = Buffer.from(d, 'base64'); kb += buf.length / 1024; fs.writeFileSync(path.join(DIR, f + '.tmp'), buf); fs.renameSync(path.join(DIR, f + '.tmp'), path.join(DIR, f)); } fs.writeFileSync(path.join(DIR, 'meta', n + '.json'), JSON.stringify(r.meta)); console.log(n, `${r.meta.w}x${r.meta.h}`, `${kb.toFixed(0)} KB`, `${((Date.now() - t1) / 1000).toFixed(1)} s`, Object.keys(r.meta.tiles).join(' ')); 
+    const all = {}; for (const f of fs.readdirSync(path.join(DIR, 'meta')).sort()) if (f.endsWith('.json')) all[f.slice(0, -5)] = JSON.parse(fs.readFileSync(path.join(DIR, 'meta', f))); fs.writeFileSync(path.join(DIR, 'sprites.json.tmp'), JSON.stringify(all)); fs.renameSync(path.join(DIR, 'sprites.json.tmp'), path.join(DIR, 'sprites.json')); }
+  await b.close(); process.exit(0);
+})().catch(e => { console.error('BAKE FAILED:', e.message); process.exit(1); });

@@ -1,0 +1,173 @@
+{
+  "id": "x6",
+  "title": "F1 vs IndyCar vs NASCAR on the Scales",
+  "format": "three-way weigh-in on a giant playground seesaw",
+  "template": "DRAFT: surprising equation first, then the three numbers lightest to heaviest, then why, then back to the equation.",
+  "voice": "One NASCAR balances two F1 cars. With the driver in, an F1 car weighs at least seven hundred and sixty-eight kilos. An IndyCar is about eight hundred and ninety. The NASCAR is over fifteen hundred, because it's a steel frame with a big V8, built to lean on other cars. Which one would you drive to work?",
+  "facts": [
+    {
+      "claim": "F1 2026: minimum 768 kg including the driver, without fuel",
+      "url": "https://www.formula1.com/en/latest/article/from-smaller-cars-to-a-bigger-budget-cap-12-rule-changes-you-need-to-know-in.56uUTFhB0z5j3iZfhC0rGP"
+    },
+    {
+      "claim": "IndyCar 2026 rulebook: 1,785 lb on road and street courses without driver and fuel, plus 185 lb driver equivalency = 1,970 lb = 894 kg",
+      "url": "https://epaddock.indycar.com/docs/default-source/rules-regulations-and-policies/2026-indycar-rulebook.pdf?sfvrsn=56785b60_58"
+    },
+    {
+      "claim": "NASCAR Cup car: 3,200 lb (1,451 kg) without driver and fuel, 3,400 lb (1,542 kg) with both. Two F1 cars at 768 kg = 1,536 kg",
+      "url": "https://www.evo.co.uk/racing/207725/the-anatomy-of-a-nascar-cup-car-under-the-skin-of-the-200mph-v8-racer",
+      "also": [
+        "https://www.motorsport.com/f1/news/how-much-does-an-f1-car-weigh-in-2023/10437685/"
+      ]
+    },
+    {
+      "claim": "Steel tube frame and a 5.86-litre V8",
+      "url": "https://www.evo.co.uk/racing/207725/the-anatomy-of-a-nascar-cup-car-under-the-skin-of-the-200mph-v8-racer",
+      "also": [
+        "https://www.motorsport.com/nascar-cup/news/nascars-next-gen-cup-car-what-is-it-and-why-it-is-needed/5389277/"
+      ]
+    }
+  ],
+  "look": {
+    "place": "a sunny playground: sand pit, seesaw, springs, swings behind",
+    "palette": "sand, mint and coral; F1 orange, IndyCar blue, NASCAR red",
+    "camera": "locked front view like a toy set, everything bounces, small springy moves",
+    "draw": "stock car from the side needs drawing (no numbers or logos); IndyCar = F1 cut-out with the wrap-around screen in blue"
+  },
+  "storyboard": [
+    {
+      "word": "One",
+      "nth": 1,
+      "see": "Giant seesaw, dead level. One stock car on the left end, two F1 cars stacked on the right end, an IndyCar perched on the pivot in the middle.",
+      "labels": [
+        "1 NASCAR",
+        "INDYCAR",
+        "2 F1 CARS"
+      ],
+      "motion": "beam rocks gently",
+      "transition": "stays in shot"
+    },
+    {
+      "word": "balances",
+      "nth": 1,
+      "see": "Beam tips a little each way, then settles flat. Bubble in a spirit level slides to the centre, green tick.",
+      "labels": [
+        "BALANCED"
+      ],
+      "motion": "springy wobble that dies out",
+      "transition": "one F1 car hops off"
+    },
+    {
+      "word": "driver",
+      "nth": 1,
+      "see": "F1 car drops on a big spring with a dial. Helmet pops into the cockpit on \"driver\".",
+      "labels": [
+        "768 KG"
+      ],
+      "motion": "spring sinks a little, needle swings",
+      "transition": "slide right to the next spring"
+    },
+    {
+      "word": "IndyCar",
+      "nth": 1,
+      "see": "IndyCar lands on the second spring, sinks a bit deeper.",
+      "labels": [
+        "890 KG"
+      ],
+      "motion": "needle climbs past the F1 mark",
+      "transition": "slide right again"
+    },
+    {
+      "word": "NASCAR",
+      "nth": 2,
+      "see": "Stock car lands, spring squashes flat, sand jumps, the other two cars bounce off their springs.",
+      "labels": [
+        "OVER 1,500 KG"
+      ],
+      "motion": "shake, sand, needle hits the end",
+      "transition": "push in on the car"
+    },
+    {
+      "word": "steel",
+      "nth": 1,
+      "see": "Body turns see-through: tube frame and V8 glow inside.",
+      "labels": [
+        "STEEL FRAME",
+        "V8"
+      ],
+      "motion": "slow slide along the car",
+      "transition": "body snaps back on"
+    },
+    {
+      "word": "lean",
+      "nth": 1,
+      "see": "Two stock cars at speed, door to door, rubbing with a few sparks.",
+      "labels": [
+        "BUILT TO LEAN"
+      ],
+      "motion": "fast background, cars nudge",
+      "transition": "they shove the camera back to the playground"
+    },
+    {
+      "word": "Which",
+      "nth": 1,
+      "see": "Back at the seesaw: cars hop back on, one, two, three.",
+      "labels": [
+        "WHICH ONE?"
+      ],
+      "motion": "beam rocks and settles",
+      "transition": "ends on frame 0"
+    }
+  ],
+  "sfx": [
+    {
+      "n": "creak",
+      "word": "One",
+      "nth": 1
+    },
+    {
+      "n": "boing",
+      "word": "balances",
+      "nth": 1
+    },
+    {
+      "n": "pop",
+      "word": "driver",
+      "nth": 1
+    },
+    {
+      "n": "tick",
+      "word": "sixty-eight",
+      "nth": 1
+    },
+    {
+      "n": "hydraulic",
+      "word": "IndyCar",
+      "nth": 1
+    },
+    {
+      "n": "thud",
+      "word": "fifteen",
+      "nth": 1
+    },
+    {
+      "n": "clang",
+      "word": "steel",
+      "nth": 1
+    },
+    {
+      "n": "spark",
+      "word": "lean",
+      "nth": 1
+    },
+    {
+      "n": "whoosh",
+      "word": "Which",
+      "nth": 1
+    }
+  ],
+  "bed": "light, bouncy plucked strings and hand claps",
+  "loop": "The cars hop back on the seesaw and the beam settles level, which is frame 0.",
+  "comment": "F1, IndyCar or NASCAR: which one are you driving to work?",
+  "words": 57
+}

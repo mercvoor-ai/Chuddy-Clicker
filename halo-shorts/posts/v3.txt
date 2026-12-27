@@ -1,0 +1,17 @@
+TITLE: Guess How Many F1 Cars the Halo Has to Hold
+BACKUP TITLE 1: How Many F1 Cars Could You Stack on One Halo?
+BACKUP TITLE 2: The F1 Halo Weighs About as Much as a Bowling Ball
+
+DESCRIPTION:
+Pick a number before the countdown ends. The halo weighs about 7 kg, and the FIA's test pushes down on it with about 12 tonnes for 5 seconds. That is about 15 F1 cars at the 2026 minimum weight of 768 kg each, with the driver and no fuel. It's the test load, not the breaking point.
+
+Sources:
+https://zephr.autocar.co.uk/car-news/motorsport-news/formula-1-halo-devices-grosjean-crash-proves-theyre-here-stay
+https://www.formula1.com/en/latest/article/from-smaller-cars-to-a-bigger-budget-cap-12-rule-changes-you-need-to-know-in.56uUTFhB0z5j3iZfhC0rGP
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #F1Halo #Engineering
+
+PINNED COMMENT: What number did you lock in before the countdown ended?

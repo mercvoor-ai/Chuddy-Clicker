@@ -1,0 +1,16 @@
+TITLE: You See the F1 Halo More Than the Driver Does
+BACKUP TITLE 1: F1 Drivers Barely Notice the Bar in Their Face
+BACKUP TITLE 2: One Finger Shows Why the F1 Halo Isn't in the Way
+
+DESCRIPTION:
+On TV, the bar in the middle of the halo looks like it blocks the driver's view. But each of his eyes sees past a different side of it, so he barely notices it. A TV camera has one lens, so the bar looks solid to you. Hold a finger up close, look past it, and you'll get the same effect.
+
+Sources:
+https://www.autosport.com/f1/news/why-the-halos-central-pillar-is-so-integral-to-the-concept-and-why-it-doesnt-hinder-driver-vision/10734595/
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #F1Halo #F1Explained
+
+PINNED COMMENT: Did your finger turn see-through when you looked past it?

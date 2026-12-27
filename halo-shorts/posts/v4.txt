@@ -1,0 +1,18 @@
+TITLE: POV: You Called the F1 Halo a Flip-Flop
+BACKUP TITLE 1: It's 2017 in F1 and a Wheel Is Flying at Your Head
+BACKUP TITLE 2: The F1 "Flip-Flop" That Blocks a Flying Wheel
+
+DESCRIPTION:
+In 2017, F1 drivers raced with nothing in front of their heads. The halo became compulsory in 2018, and plenty of people said it looked like a flip-flop. By then the FIA had already fired a 20 kg wheel into it at 225 km/h.
+
+Sources:
+https://zephr.autocar.co.uk/car-news/motorsport-news/formula-1-halo-devices-grosjean-crash-proves-theyre-here-stay
+https://www.racefans.net/?p=346570
+https://www.autosport.com/f1/news/131095/six-key-myths-about-f1-halo-device-busted
+
+Voice: ElevenLabs (elevenlabs.io)
+Animation made in code.
+
+#F1 #F1Halo #POV
+
+PINNED COMMENT: What does the halo look like to you: a flip-flop, a wishbone or something else?
