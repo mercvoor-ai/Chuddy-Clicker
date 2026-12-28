@@ -7,7 +7,7 @@ import { makeMirrorFloor, spot, makeDust, makeHaze } from '../kit/optics.js';
 import { makeCrowd, makeFloodlights } from '../kit/scatter.js';
 import { bar } from '../kit/fx2d.js';
 import { smooth, bump, rng, shake, project, label, check, cross, flash, at } from '../kit/ui.js';
-import { V, TAU, merge, std, mesh, cyl, box, tube, spin, keyed, rail, aim, big, clamp, lerp, seg, easeOut, easeInOut, C } from './_vs.js';
+import { V, TAU, merge, std, mesh, cyl, box, tube, spin, keyed, rail, aim, big, popLabel, hop, clamp, lerp, seg, easeOut, easeInOut, C } from './_vs.js';
 
 const RED = '#ff4a3a', YEL = '#ffd32a', CYA = '#2fd4ff';
 export default async function ({ T, W, H, words, duration, getRenderer }) {
@@ -101,10 +101,10 @@ float dHole = 0.;`;
     aim(cam, cam1(t), sh); floor.userData.only(carOn ? [car] : [...rigs.map(q => q.g), masts]); floor.userData.update(r, scene, cam); r.render(scene, cam); };
 
   const NAMES = [['IRON', RED], ['CERAMIC', YEL], ['F1', CYA]];
-  const overlay = (t, c) => { if (inCar(t)) { label(c, 'F1', 540, 300, { size: 210, color: CYA, k: clamp((t - tCar) / .12) }); flash(c, .5 * Math.exp(-(t - tCar) * 14)); return; }
+  const overlay = (t, c) => { if (inCar(t)) { popLabel(c, 'F1', 540, 300, t - tCar, { size: 210, color: CYA }); flash(c, .5 * Math.exp(-(t - tCar) * 14)); return; }
     const near = t > tB + .1 && t < tC ? 0 : t >= tC && t < tCar ? 1 : t >= tF && t < tBut + .1 ? 2 : -1, won = t > tWins - .04 && t < tUntil + .35;
-    if (near >= 0) label(c, NAMES[near][0], 540, 226, { size: 92, color: NAMES[near][1] }); else NAMES.forEach(([n, col], i) => { const q = project(V(X[i], CY + .6, 0), cam); label(c, n, q[0], q[1], { size: 60, color: col }); if (t > tIron + .1 && t < tUntil + .35 && i !== 1) (i ? cross : check)(c, q[0], q[1] - 96, 46, seg(t, i ? tWins : tIron + .1, (i ? tWins : tIron + .1) + .22)); });
-    if (t > tCook - .05 && t < tC) { const k = 1 - .86 * easeInOut(seg(t, tCook + .1, tFade + .25)); bar(c, 210, 318, 660, 78, k, { color: k > .55 ? C.green : k > .3 ? C.orange : C.red, label: 'BRAKE POWER' }); if (t > tFade) label(c, 'FADING', 540, 482, { size: 124 * (1 + .3 * Math.exp(-11 * (t - tFade))), color: RED }); }
+    if (near >= 0) popLabel(c, NAMES[near][0], 540, 226, t - [tB + .1, tC, tF][near], { size: 92, color: NAMES[near][1] }); else NAMES.forEach(([n, col], i) => { const q = project(V(X[i], CY + .6, 0), cam); label(c, n, q[0], q[1], { size: 60 * hop(t, 1.44 + i * .13) * (i ? 1 : hop(t, tWins)), color: col }); if (t > tIron + .1 && t < tUntil + .35 && i !== 1) (i ? cross : check)(c, q[0], q[1] - 96, 46, seg(t, i ? tWins : tIron + .1, (i ? tWins : tIron + .1) + .22)); });
+    if (t > tCook - .05 && t < tC) { const k = 1 - .86 * easeInOut(seg(t, tCook + .1, tFade + .25)); bar(c, 210, 318, 660, 78, k, { color: k > .55 ? C.green : k > .3 ? C.orange : C.red, label: 'BRAKE POWER' }); if (t > tFade) popLabel(c, 'FADING', 540, 482, t - tFade, { size: 124, color: RED }); }
     if (t > tSeven - .1 && t < tCar) { const v = Math.round(lerp(420, 750, easeOut(seg(t, tSeven - .1, tDeg - .1), 2)) / 5) * 5; big(c, `${v}\u00b0C`, YEL, t, tDeg - .1 > t ? tSeven - .1 : tDeg - .1, { y: 372 }); }
     if (t >= tF && t < tBut + .12) { const v = Math.round(lerp(750, 1200, easeOut(seg(t, tF, tHun + .05), 2)) / 10) * 10; big(c, `${v.toLocaleString('en-US')}\u00b0C`, CYA, t, t < tHun + .05 ? tF : tHun + .05, { y: 372, size: 198 }); }
     if (t > tCold - .1 && t < tWins - .04) big(c, 'START COLD', '#bfe8ff', t, tCold - .1, { y: 330, size: 150 }); if (won) big(c, 'IRON WINS', RED, t, tWins - .04, { y: 330, size: 165 });

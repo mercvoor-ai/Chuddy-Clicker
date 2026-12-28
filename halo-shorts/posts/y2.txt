@@ -3,9 +3,13 @@ BACKUP TITLE 1: The F1 Fuel Hose That Beat a Fire Hose
 BACKUP TITLE 2: Why F1 Banned the Fastest Fuel Hose
 
 DESCRIPTION:
-Three hoses fill the same 50 liter tank. A US gas pump is capped at 10 gallons a minute, so it needs about 79 seconds. A 1¾ inch fire hose moves about 9.5 liters a second. F1's old refueling rig did 12. Then F1 banned refueling during races from 2010.
+Which hose fills a 50 liter tank first: gas pump, fire hose or F1?
+
+A US gas pump is capped at 10 gallons a minute, so it needs about 79 seconds. A 1¾ inch fire hose moves about 9.5 liters a second. F1's old refueling rig did 12. Then F1 banned refueling during races from 2010, so the slow one wins.
 
 The gas pump's part is sped up, and the clock on screen shows its real time.
+
+Should F1 bring refueling back? Say yes or no in the comments.
 
 Sources:
 https://www.jalopnik.com/2318205/why-gas-pumps-limited-10-gallons-per-minute-flow-rate/
@@ -17,6 +21,6 @@ https://www.motorsport.com/f1/news/why-was-refuelling-banned-in-f1/10555079/
 Voice: ElevenLabs (elevenlabs.io)
 Animation made in code.
 
-#F1 #Formula1 #PitStop #F1Shorts #FormulaOne #Refueling #FireHose #GasStation #F1Facts #F1Tech #Motorsport #Racing #Cars #HowItWorks #Shorts
+#F1 #Formula1 #PitStop #F1Explained #Motorsport #Refueling #FireHose #GasStation #F1Tech #F1Shorts #Cars #Racing #HowItWorks #3DAnimation #Shorts
 
 PINNED COMMENT: Should F1 bring refueling back, yes or no?

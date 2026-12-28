@@ -6,7 +6,7 @@ import { makeSparks, makeImpact } from '../kit/fx.js';
 import { pbr, studioEnv } from '../kit/textures.js';
 import { makeMirrorFloor, makeBeam, makeDust, makeHaze } from '../kit/optics.js';
 import { smooth, bump, rng, shake, project, label, check, cross, flash, at, spring } from '../kit/ui.js';
-import { V, TAU, std, mesh, cyl, box, cv, tube, spin, rail, aim, big, clamp, lerp, seg, easeOut, easeInOut, C } from './_vs.js';
+import { V, TAU, std, mesh, cyl, box, cv, tube, spin, rail, aim, big, popLabel, hop, clamp, lerp, seg, easeOut, easeInOut, C } from './_vs.js';
 
 const RED = '#ff4a3a', YEL = '#ffd32a', CYA = '#2fd4ff';
 export default async function ({ T, W, H, words, duration, getRenderer }) {
@@ -90,10 +90,10 @@ export default async function ({ T, W, H, words, duration, getRenderer }) {
 
   const NAMES = [['GAS PUMP', RED], ['FIRE HOSE', YEL], ['F1 HOSE', CYA]];
   const overlay = (t, c) => { const P = inPit(t);
-    if (P && t < tTw) { label(c, 'F1 HOSE', 540, 300, { size: 160, color: CYA, k: clamp((t - tPit) / .12) }); }
-    else if (P) { if (t < tBan) label(c, 'F1 HOSE', 540, 300, { size: 160, color: CYA }); else { const q = t - tBan; label(c, 'BANNED', 540, 330, { size: 205 * (1 + .55 * Math.exp(-13 * q)), color: '#ff2f2f', rot: -.07, maxW: 1000 }); if (t > tTwenty - .04) label(c, 'SINCE 2010', 540, 520, { size: 104 * (1 + .3 * Math.exp(-11 * (t - tTwenty + .04))) }); } }
+    if (P && t < tTw) { popLabel(c, 'F1 HOSE', 540, 300, t - tPit, { size: 160, color: CYA }); }
+    else if (P) { if (t < tBan) label(c, 'F1 HOSE', 540, 300, { size: 160, color: CYA }); else { const q = t - tBan; popLabel(c, 'BANNED', 540, 330, q, { size: 205, color: '#ff2f2f', rot: -.07, maxW: 960 }); if (t > tTwenty - .04) popLabel(c, 'SINCE 2010', 540, 520, t - tTwenty + .04, { size: 104 }); } }
     else { const near = t > tG + .1 && t < tB + .1 ? 0 : t >= tB + .1 && t < tPit || t > tBut + .12 && t < tPit2 ? 1 : t >= tTw && t < tBut + .12 ? 2 : -1, end = t >= tSo && t < tUntil + .35;
-      if (near >= 0) label(c, NAMES[near][0], 540, 200, { size: 88, color: NAMES[near][1] }); else NAMES.forEach(([n, col], i) => { const q = project(V(X[i], 1.98 , 0), cam); label(c, n, q[0], q[1], { size: 50, color: col }); if (end) (i ? cross : check)(c, q[0], q[1] - 92, 46, seg(t, i ? tSo + .12 + i * .12 : tWins, (i ? tSo + .12 + i * .12 : tWins) + .22)); });
+      if (near >= 0) popLabel(c, NAMES[near][0], 540, 200, t - (near === 0 ? tG + .1 : near === 2 ? tTw : t < tPit ? tB + .1 : tBut + .12), { size: 88, color: NAMES[near][1] }); else NAMES.forEach(([n, col], i) => { const q = project(V(X[i], 1.98 , 0), cam); label(c, n, q[0], q[1], { size: 50 * hop(t, 1.45 + i * .13, i === 1 ? .3 : .16) * (i ? 1 : hop(t, tWins, .14)), color: col }); if (end) (i ? cross : check)(c, q[0], q[1] - 92, 46, seg(t, i ? tSo + .12 + i * .12 : tWins, (i ? tSo + .12 + i * .12 : tWins) + .22)); });
       if (near === 0 && t > tNeeds - .05) { const s = Math.round(79 * clamp((t - lapse[0]) / (lapse[1] - lapse[0]))); big(c, `${s} SEC`, s > 59 ? RED : C.white, t, s >= 79 ? lapse[1] : tNeeds - .05, { y: 342, size: 180 }); }
       if (near === 1 && t > tNine - .06 && t < tBut) big(c, '9 L/SEC', YEL, t, tNine - .06, { y: 342, size: 180 }); if (near === 2) big(c, '12 L/SEC', CYA, t, tTw, { y: 342, size: 186 });
       if (near === 1 && t > tFull) { big(c, 'WATER', '#59b8ff', t, tWater - .1, { y: 342, size: 180 }); }

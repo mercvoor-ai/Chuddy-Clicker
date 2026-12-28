@@ -7,6 +7,8 @@ Optional cues/<id>.captions.json, every key can be left out:
     { "replace": {"four hundred | kilos": "400 | kg"},      spoken -> written, tried before the common table below
       "lines":   ["Same driver.", "Three ways", ...],       your own line breaks (written form, every word, in order)
       "font": "Noodle Hand", "size": 74, "y": 1478, "highlight": "#ffd32a" }
+"mode": "word" shows one big capital word at a time and bounces it in (squash, overshoot, settle). Extra keys for that mode:
+    { "mode": "word", "colors": {"iron": "#ff5a4a"} }      colour of single words; numbers are always the highlight colour
 A "|" splits a rule in parts, so each written part keeps the time of its own spoken words and lights up on its own.
 """
 import json, os, re, sys
@@ -17,6 +19,8 @@ ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 FONTS = os.path.join(ROOT, 'assets', 'fonts')
 FILES = {'Cap Sans': 'CapSans.ttf', 'Noodle Hand': 'NoodleHand.ttf', 'Archivo Black': 'ArchivoBlack.ttf'}
 STYLE = {'font': 'Cap Sans', 'size': 66, 'y': 1478, 'highlight': '#ffd32a', 'outline': 5}      # size = em size in px, as in CSS
+WORD = {'size': 128, 'outline': 11, 'mode': 'word'}         # one word at a time
+SHORT = .13                                                # s: a word spoken faster than this shares its pop with the next one
 PER_ID = {'v4': {'font': 'Noodle Hand', 'size': 74}}
 MAX_W, NICE_W = 900, 720                                   # hard limit, and the width a line prefers to stay under
 CLOSE, MIN_LEN, LEAD, HOLD, POP = .35, .35, .03, .18, 80   # s, s, s, s, ms
@@ -44,7 +48,7 @@ def load(vid):
     cfg = {}; p = os.path.join(ROOT, 'cues', vid + '.captions.json')
     if os.path.exists(p): cfg = json.load(open(p))
     d = json.load(open(os.path.join(ROOT, 'audio', vid + '.words.json')))
-    return d, cfg, {**STYLE, **PER_ID.get(vid, {}), **{k: v for k, v in cfg.items() if k in STYLE}}
+    return d, cfg, {**STYLE, **PER_ID.get(vid, {}), **(WORD if cfg.get('mode') == 'word' else {}), **{k: v for k, v in cfg.items() if k in STYLE}}
 
 
 def written(words, extra):
@@ -103,12 +107,24 @@ def lines(tok, width):
     return out
 
 
+def pops(tok):
+    """One word per caption. A word gone in a blink rides along with the next one, unless a sentence ends between them."""
+    out, held = [], []
+    for i, t in enumerate(tok):
+        held.append(t); nxt = tok[i + 1][1] if i + 1 < len(tok) else 1e9
+        if nxt - held[0][1] < SHORT and not re.search(r'[.!?]$', t[0]): continue
+        out.append(held); held = []
+    return out
+
+
 def captions(vid):
     """-> (list of {text, start, end, words: [[text, start]], w}, style, duration)"""
     d, cfg, st = load(vid); font = ImageFont.truetype(os.path.join(FONTS, FILES[st['font']]), 200)
     width = lambda s, z=None: font.getlength(s) * (z or st['size']) / 200 + 2 * st['outline']
     tok = written(d['words'], cfg.get('replace', {}))
-    if cfg.get('lines'):
+    word = st.get('mode') == 'word'
+    if word: tok = [[re.sub(r'[.,;:]+$', '', a).upper(), b, c] for a, b, c in tok]; groups = pops(tok)
+    elif cfg.get('lines'):
         groups, i = [], 0
         for ln in cfg['lines']:
             k = i; got = ''
@@ -119,8 +135,9 @@ def captions(vid):
     else: groups = lines(tok, width)
     caps = []
     for g in groups:
-        text = ' '.join(t[0] for t in g); w = width(text); size = st['size'] * min(1, MAX_W / w)
-        caps.append({'text': text, 'start': max(0, g[0][1] - LEAD), 'end': g[-1][2], 'words': [[t[0], max(0, t[1] - LEAD)] for t in g], 'w': round(min(w, MAX_W)), 'size': round(size, 1)})
+        text = ' '.join(t[0] for t in g); w = width(text); room = 800 if word else MAX_W; size = st['size'] * min(1, room / w)      # one-word pops need air for the overshoot
+        caps.append({'text': text, 'start': max(0, g[0][1] - LEAD), 'end': g[-1][2], 'words': [[t[0], max(0, t[1] - LEAD)] for t in g], 'w': round(min(w, room)), 'size': round(size, 1)})
+        if word: key = [norm(t[0]) for t in g]; caps[-1]['color'] = next((cfg['colors'][k] for k in key if k in cfg.get('colors', {})), st['highlight'] if any(re.search(r'\d', k) and k != 'f1' for k in key) else '#ffffff')
     if caps and caps[0]['start'] < .25: caps[0]['start'] = 0                  # the first frame already has its caption
     for c, nx in zip(caps, caps[1:]):
         c['end'] = nx['start'] if nx['start'] - c['end'] < CLOSE else min(nx['start'], max(c['end'] + HOLD, c['start'] + MIN_LEN))
@@ -171,9 +188,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return head + '\n'.join(ev) + '\n'
 
 
+BOUNCE = [(0, 58, 74), (65, 112, 128), (130, 109, 90), (195, 95, 106), (265, 102, 98), (330, 100, 100)]      # ms, width %, height %
+
+
+def ass_words(caps, st):
+    """Same file as ass(), but each word squashes, overshoots, tips to one side and settles, like a rubber stamp."""
+    from fontTools.ttLib import TTFont
+    f = TTFont(os.path.join(FONTS, FILES[st['font']])); o = f['OS/2']; u = f['head'].unitsPerEm; k = (o.usWinAscent + o.usWinDescent) / u
+    cap = (getattr(o, 'sCapHeight', 0) or 700) / u; mid = lambda em: em * ((o.usWinAscent - o.usWinDescent) / u / 2 - cap / 2)
+    head = ass([], st); ev = []
+    for n, c in enumerate(caps):
+        a, b, em = ass_time(c['start']), ass_time(c['end']), c['size']; y = st['y'] - mid(em); tip = (4 if n % 2 else -4) if len(c['text']) < 9 else (2 if n % 2 else -2)
+        if c['start'] == 0: move = ''                                                                   # frame 0 is never mid-move
+        else:
+            t, w, h = BOUNCE[0]; move = f'\\fscx{w}\\fscy{h}\\frz{tip * 2}'
+            for (t0, _, _), (t1, w, h), z in zip(BOUNCE, BOUNCE[1:], (-tip, tip * .6, -tip * .3, tip * .1, 0)): move += f'\\t({t0},{t1},\\fscx{w}\\fscy{h}\\frz{z:g})'
+        fs = f'\\fs{em * k:.2f}'
+        ev.append(f'Dialogue: 0,{a},{b},Shade,,0,0,0,,{{\\an5\\pos(540,{y + 9:.1f})\\blur9{fs}{move}}}{c["text"]}')
+        ev.append(f'Dialogue: 1,{a},{b},Cap,,0,0,0,,{{\\an5\\pos(540,{y:.1f}){fs}\\1c{bgr(c["color"])}{move}}}{c["text"]}')
+    return head + '\n'.join(ev) + '\n'
+
+
 def write(vid, out=None):
     caps, st, dur = captions(vid); out = out or os.path.join(ROOT, 'out', vid); os.makedirs(out, exist_ok=True)
-    open(os.path.join(out, 'captions.ass'), 'w').write(ass(caps, st))
+    open(os.path.join(out, 'captions.ass'), 'w').write((ass_words if st.get('mode') == 'word' else ass)(caps, st))
     open(os.path.join(out, 'captions.srt'), 'w').write('\n'.join(f'{i + 1}\n{srt_time(c["start"])} --> {srt_time(c["end"])}\n{c["text"]}\n' for i, c in enumerate(caps)))
     json.dump({'style': st, 'duration': dur, 'captions': caps}, open(os.path.join(out, 'captions.json'), 'w'), indent=1)
     return caps, st, dur

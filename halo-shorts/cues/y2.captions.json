@@ -1,0 +1,18 @@
+{
+ "mode": "word",
+ "replace": {
+  "nine | liters": "9 | liters",
+  "twelve": "12",
+  "twenty ten": "2010"
+ },
+ "colors": {
+  "gas": "#ff5a4a",
+  "pump": "#ff5a4a",
+  "fire": "#ffd32a",
+  "hose": "#ffd32a",
+  "f1": "#35e0ff",
+  "wins": "#46e06a",
+  "banned": "#ff2f2f",
+  "water": "#59b8ff"
+ }
+}

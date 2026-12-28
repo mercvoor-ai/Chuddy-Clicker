@@ -1,0 +1,15 @@
+{
+ "mode": "word",
+ "replace": {
+  "three | meters": "3 | meters",
+  "four | and a half": "4 | and a half"
+ },
+ "colors": {
+  "bike": "#ff5a4a",
+  "motorcycle": "#ffd32a",
+  "f1": "#35e0ff",
+  "wins": "#46e06a",
+  "crushes": "#ff5a4a",
+  "foam": "#ffd32a"
+ }
+}

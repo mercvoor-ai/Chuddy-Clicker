@@ -1,0 +1,15 @@
+{
+ "mode": "word",
+ "replace": {
+  "seven hundred and fifty | degrees": "750 | degrees",
+  "twelve hundred": "1,200"
+ },
+ "colors": {
+  "iron": "#ff5a4a",
+  "ceramic": "#ffd32a",
+  "f1": "#35e0ff",
+  "wins": "#46e06a",
+  "fade": "#ff5a4a",
+  "cold": "#bfe8ff"
+ }
+}

@@ -97,9 +97,9 @@ def main(vid):
         if on: solid = diff & (diff.sum(1, keepdims=True) >= 4) & (diff.sum(0, keepdims=True) >= 3); ys, xs = np.where(solid if solid.any() else diff); box = [min(box[0], xs.min()), min(box[1], ys.min()), max(box[2], xs.max()), max(box[3], ys.max())]
         if on and not near: extra.append(round(t, 2))
         if should and not on: missing.append(round(t, 2))
-    x0, y0, x1, y1 = [int(v * 2) for v in box]; say(x0 >= 60 and x1 <= 1020 and y0 >= 1410 and y1 <= 1550, 'caption area', f'x {x0} to {x1}, y {y0} to {y1}', 'x 60-1020, y 1410-1550')
+    x0, y0, x1, y1 = [int(v * 2) for v in box]; word = c['style'].get('mode') == 'word'; lo, hi = (1360, 1595) if word else (1410, 1550); say(x0 >= 60 and x1 <= 1020 and y0 >= lo and y1 <= hi, 'caption area', f'x {x0} to {x1}, y {y0} to {y1}', f'x 60-1020, y {lo}-{hi}')
     say(not missing and not extra, 'captions on screen', f'{len(caps)} captions, ' + (f'missing at {missing[:6]}, unexpected at {extra[:6]}' if missing or extra else 'all there when they should be'))
-    short = min(q['end'] - q['start'] for q in caps); wide = max(q['w'] for q in caps); say(short >= .349 and wide <= 900, 'caption lines', f'shortest {short:.2f} s, widest {wide} px', '0.35 s or longer, 900 px or less')
+    short = min(q['end'] - q['start'] for q in caps); wide = max(q['w'] for q in caps); least = .12 if word else .349; say(short >= least and wide <= 900, 'caption lines', f'shortest {short:.2f} s, widest {wide} px', f'{least:.2f} s or longer, 900 px or less')
 
     os.makedirs(os.path.join(ROOT, 'previews'), exist_ok=True); sheet = os.path.join(ROOT, 'previews', f'{vid}-qa.jpg'); n = len(small)
     with tempfile.TemporaryDirectory() as tmp:

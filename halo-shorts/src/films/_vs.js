@@ -21,8 +21,17 @@ export const keyed = (keys, p = 2) => t => { let i = 1; while (i < keys.length -
 export const rail = keys => t => { let i = 1; while (i < keys.length - 1 && t >= keys[i][0]) i++; const [a, p, l, f] = keys[i - 1], [b, p2, l2, f2, e = 2] = keys[i], k = e === 1 ? clamp((t - a) / (b - a || 1)) : easeInOut((t - a) / (b - a || 1), e); return { pos: V(...p).lerp(V(...p2), k), look: V(...l).lerp(V(...l2), k), fov: lerp(f, f2, k) }; };
 export const aim = (cam, s, sh = [0, 0, 0]) => { cam.fov = s.fov; cam.position.copy(s.pos); cam.position.x += sh[0] * .06; cam.position.y += sh[1] * .06; cam.lookAt(s.look); cam.rotateZ(sh[2] * .03); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); };
 
+// Rubbery landing for on-screen words: overshoots, rings and settles in about half a second. q = seconds since it landed.
+export const boing = (q, amp = .45) => q < 0 ? 0 : 1 + amp * Math.exp(-6.5 * q) * Math.cos(2 * Math.PI * 4.2 * q);
+export const squash = (q, amp = .22) => q < 0 ? 1 : 1 - amp * Math.exp(-7 * q) * Math.sin(2 * Math.PI * 4.2 * q);
+export const wob = (q, amp = .07) => q < 0 ? 0 : amp * Math.exp(-5.5 * q) * Math.sin(2 * Math.PI * 3.4 * q);
+
+// Any label with that landing; q = seconds since it landed. hop() is the same bounce for a tag that is already on screen.
+export const popLabel = (c, text, x, y, q, o = {}) => { if (q >= 0) label(c, text, x, y, { ...o, size: (o.size || 110) * boing(q, .35), squash: squash(q), rot: (o.rot || 0) + wob(q), maxW: (o.maxW || 960) * 1.04 }); };
+export const hop = (t, t0, amp = .38) => t < t0 ? 1 : 1 + amp * Math.exp(-5.5 * (t - t0)) * Math.sin(2 * Math.PI * 3 * (t - t0));
+
 // Overlay pieces: a name tag that rides above its contestant, and the big number with a jump on the hit.
 export const tag = (c, text, p, cam, color, { size = 62, k = 1, a = 1, dy = 0 } = {}) => { const q = project(p, cam); label(c, text, q[0], q[1] + dy, { size, color, k, a }); };
-export const big = (c, text, color, t, t0, { y = 440, size = 200, end = 1e9, maxW = 940 } = {}) => { if (t < t0 || t > end) return; const q = t - t0; label(c, text, 540, y, { size: size * (1 + .32 * Math.exp(-11 * q)), color, k: clamp(.55 + q / .12), maxW }); };
-export const winner = (c, text, color, t, t0, { y = 420, size = 150 } = {}) => { if (t < t0) return; const q = t - t0; label(c, text, 540, y, { size: size * (1 + .4 * Math.exp(-12 * q)), color, k: clamp(.5 + q / .12), rot: -.03 }); check(c, 540, y + 190, 76, seg(t, t0 + .1, t0 + .34)); };
+export const big = (c, text, color, t, t0, { y = 440, size = 200, end = 1e9, maxW = 940 } = {}) => { if (t < t0 || t > end) return; const q = t - t0; label(c, text, 540, y, { size: size * boing(q, .4), color, k: 1, maxW: maxW * 1.04, squash: squash(q), rot: wob(q) }); };
+export const winner = (c, text, color, t, t0, { y = 420, size = 150 } = {}) => { if (t < t0) return; const q = t - t0; label(c, text, 540, y, { size: size * boing(q, .5), color, k: 1, squash: squash(q), rot: -.03 + wob(q) }); check(c, 540, y + 190, 76, seg(t, t0 + .1, t0 + .34)); };
 export { clamp, lerp, seg, easeOut, easeInOut, C };
